@@ -25,6 +25,10 @@ func TestKeyCanonicalization(t *testing.T) {
 		{sources.YouTube, "https://music.youtube.com/watch?v=dQw4w9WgXcQ", yt, true},
 		{sources.YouTube, "https://www.youtube.com/shorts/dQw4w9WgXcQ", yt, true},
 		{sources.SoundCloud, "https://soundcloud.com/artist/track?in=x/sets/y", "soundcloud:soundcloud.com/artist/track", true},
+		{sources.Bilibili, "https://www.bilibili.com/video/BV1tk4y1m7oR?spm_id_from=333", "bilibili:BV1tk4y1m7oR", true},
+		{sources.Bilibili, "https://www.bilibili.com/video/BV1tk4y1m7oR?p=2", "bilibili:BV1tk4y1m7oR:p2", true},
+		{sources.Bilibili, "https://www.bilibili.com/video/av754037068", "bilibili:av754037068", true},
+		{sources.Bilibili, "https://b23.tv/abc123", "", false},
 		{sources.Radio, "http://stream.example/live", "", false},
 		{sources.YouTube, "not a url at all", "", false},
 	}

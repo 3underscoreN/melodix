@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/keshon/melodix/pkg/music/sources"
+	"github.com/keshon/melodix/pkg/music/sources/bilibili"
 	"github.com/keshon/melodix/pkg/music/sources/radio"
 	"github.com/keshon/melodix/pkg/music/sources/soundcloud"
 	"github.com/keshon/melodix/pkg/music/sources/youtube"
@@ -21,12 +22,14 @@ type Resolver struct {
 func New() *Resolver {
 	youtubeSource := youtube.New()
 	soundcloudSource := soundcloud.New()
+	bilibiliSource := bilibili.New()
 	radioSource := radio.New()
 
 	return &Resolver{
 		Sources: map[string]sources.Source{
 			youtubeSource.SourceName():    youtubeSource,
 			soundcloudSource.SourceName(): soundcloudSource,
+			bilibiliSource.SourceName():   bilibiliSource,
 			radioSource.SourceName():      radioSource,
 		},
 	}
@@ -47,8 +50,8 @@ func (r *Resolver) Resolve(input, selectedSource, selectedParser string) ([]sour
 		}
 
 		if !isURL(input) {
-			if selectedSource != sources.YouTube && selectedSource != sources.SoundCloud {
-				return nil, errors.New("resolve: title search is only supported on " + sources.YouTube + " and " + sources.SoundCloud)
+			if !titleSearchable(selectedSource) {
+				return nil, errors.New("resolve: title search is only supported on " + sources.YouTube + ", " + sources.SoundCloud + " and " + sources.Bilibili)
 			}
 			return src.Resolve(input, selectedParser)
 		}
@@ -74,7 +77,7 @@ func (r *Resolver) Resolve(input, selectedSource, selectedParser string) ([]sour
 	// Deterministic precedence for URL auto-detect (map iteration order is
 	// random); radio stays the final fallback below. A new source must be added
 	// here as well as in New().
-	for _, typ := range []string{sources.YouTube, sources.SoundCloud} {
+	for _, typ := range []string{sources.YouTube, sources.SoundCloud, sources.Bilibili} {
 		s, ok := r.Sources[typ]
 		if !ok {
 			continue
@@ -97,6 +100,15 @@ func (r *Resolver) Resolve(input, selectedSource, selectedParser string) ([]sour
 	}
 
 	return nil, errors.New("resolve: no matching source found")
+}
+
+func titleSearchable(source string) bool {
+	switch source {
+	case sources.YouTube, sources.SoundCloud, sources.Bilibili:
+		return true
+	default:
+		return false
+	}
 }
 
 func ensureParser(src sources.Source, selected string) (string, error) {

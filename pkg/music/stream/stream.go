@@ -8,6 +8,7 @@ import (
 	"github.com/keshon/melodix/pkg/music/cache"
 	"github.com/keshon/melodix/pkg/music/opus"
 	"github.com/keshon/melodix/pkg/music/parsers"
+	"github.com/keshon/melodix/pkg/music/parsers/bilibili"
 	"github.com/keshon/melodix/pkg/music/parsers/ffmpeg"
 	"github.com/keshon/melodix/pkg/music/parsers/kkdai"
 	"github.com/keshon/melodix/pkg/music/parsers/scnative"
@@ -28,6 +29,7 @@ var registryEntries = map[string]parsers.Streamer{
 	sources.ParserYtdlpLink:    &ytdlp.Streamer{Mode: ytdlp.ModeLink},
 	sources.ParserYtdlpPipe:    &ytdlp.Streamer{Mode: ytdlp.ModePipe},
 	sources.ParserFFmpegLink:   &ffmpeg.Streamer{},
+	sources.ParserBilibiliLink: &bilibili.Streamer{},
 }
 
 // registry holds the active parser registry behind an atomic pointer.

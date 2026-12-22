@@ -167,10 +167,10 @@ is running on the same data directory.
 - **`history [timeline|counts] [page]`** — Show recently played tracks (replay by id with play)
 - **`next`** — Skip to the next track (also `n`, `skip`)
 - **`pause`** — Pause the current track
-- **`play <link|query|history ids> [source=youtube|soundcloud|radio] [parser=…]`** — Play a music track (also `p`)
+- **`play <link|query|history ids> [source=youtube|soundcloud|bilibili|radio] [parser=…]`** — Play a music track (also `p`)
 - **`queue`** — Show what is playing and what is queued next
 - **`resume`** — Resume the current track
-- **`search <query> [source=youtube|soundcloud]`** — Search and pick a track to play
+- **`search <query> [source=youtube|soundcloud|bilibili]`** — Search and pick a track to play
 - **`stop`** — Stop playback and clear queue (also `s`)
 
 <!-- /generated -->

@@ -7,8 +7,10 @@ package cache
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 
+	"github.com/keshon/melodix/pkg/music/bilibiliapi"
 	"github.com/keshon/melodix/pkg/music/parsers"
 	"github.com/keshon/melodix/pkg/music/sources"
 )
@@ -36,6 +38,10 @@ func KeyFrom(sourceName, rawURL string) (string, bool) {
 		if u := normalizeSoundCloudURL(rawURL); u != "" {
 			return "soundcloud:" + u, true
 		}
+	case sources.Bilibili:
+		if id := bilibiliVideoKey(rawURL); id != "" {
+			return "bilibili:" + id, true
+		}
 	}
 	// Radio (live), auto, and unrecognized URLs are uncacheable.
 	return "", false
@@ -62,6 +68,23 @@ func youtubeVideoID(raw string) string {
 		}
 	}
 	return ""
+}
+
+// bilibiliVideoKey extracts the video id and page from a direct Bilibili URL.
+// Short links cannot be reduced offline and stay uncacheable.
+func bilibiliVideoKey(rawURL string) string {
+	ref, ok := bilibiliapi.ParseVideoURL(rawURL)
+	if !ok {
+		return ""
+	}
+	id := ref.BVID
+	if id == "" {
+		id = "av" + strconv.FormatInt(ref.AID, 10)
+	}
+	if ref.Page > 1 {
+		id += ":p" + strconv.Itoa(ref.Page)
+	}
+	return id
 }
 
 // normalizeSoundCloudURL reduces a SoundCloud track URL to a stable host+path

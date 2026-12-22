@@ -39,6 +39,7 @@ func (c *Command) SlashDefinition() *adapter.SlashCommand {
 				Choices: []adapter.SlashChoice{
 					{Name: "YouTube", Value: sources.YouTube},
 					{Name: "SoundCloud", Value: sources.SoundCloud},
+					{Name: "Bilibili", Value: sources.Bilibili},
 					{Name: "Radio", Value: sources.Radio},
 				},
 			},
@@ -51,6 +52,7 @@ func (c *Command) SlashDefinition() *adapter.SlashCommand {
 					{Name: "soundcloud native", Value: sources.ParserScnativeLink},
 					{Name: "ytdlp pipe", Value: sources.ParserYtdlpPipe},
 					{Name: "ytdlp link", Value: sources.ParserYtdlpLink},
+					{Name: "bilibili native", Value: sources.ParserBilibiliLink},
 					{Name: "kkdai pipe", Value: sources.ParserKkdaiPipe},
 					{Name: "kkdai link", Value: sources.ParserKkdaiLink},
 					{Name: "ffmpeg direct link", Value: sources.ParserFFmpegLink},

@@ -22,7 +22,7 @@ func (Command) Name() string        { return "search" }
 func (Command) Aliases() []string   { return nil }
 func (Command) Description() string { return "Search and pick a track to play" }
 func (Command) Category() string    { return "🎵 Music" }
-func (Command) Usage() string       { return "<query> [source=youtube|soundcloud]" }
+func (Command) Usage() string       { return "<query> [source=youtube|soundcloud|bilibili]" }
 
 func (Command) Run(c *cli.Context, args []string) error {
 	words, opts := cli.Options(args, "source")

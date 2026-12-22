@@ -177,8 +177,7 @@ stored runtime data. Distribution folders are build outputs, not deployment data
 Node.js is needed to assemble the bundled documentation. Linux builds also
 need the ALSA development files listed above. Dist builds are native; CI handles
 the supported OS/architecture matrix. No separate `release` command is needed:
-`dist` already produces the release files. Publishing remains in the existing
-GitHub release workflow.
+`dist` already produces the release files; publishing is manual.
 
 `start-discord.cmd` / `bash start-discord.sh` are convenient bot launchers.
 `start-cli.cmd` / `bash start-cli.sh` starts the terminal player.

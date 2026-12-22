@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os/exec"
+	"sort"
 	"strings"
 	"sync/atomic"
 
@@ -44,7 +45,14 @@ func NewPCMCommand(input string, seekSec float64, reconnect bool, tag string) *e
 // googlevideo, measured, does not — what it gates on is the issuing InnerTube
 // client (see kkdai.VisionOSClient), so don't treat this as a 403 remedy.
 func NewPCMCommandUA(input string, seekSec float64, reconnect bool, tag, userAgent string) *exec.Cmd {
-	args := make([]string, 0, 18)
+	return NewPCMCommandHeaders(input, seekSec, reconnect, tag, userAgent, nil)
+}
+
+// NewPCMCommandHeaders is NewPCMCommandUA with extra HTTP headers for URL
+// inputs. Header names are sorted so the argument list is deterministic; the
+// User-Agent stays in its own option because ffmpeg reads it separately.
+func NewPCMCommandHeaders(input string, seekSec float64, reconnect bool, tag, userAgent string, headers map[string]string) *exec.Cmd {
+	args := make([]string, 0, 21)
 	if seekSec > 0 {
 		args = append(args, "-ss", fmt.Sprintf("%.3f", seekSec))
 	}
@@ -53,6 +61,22 @@ func NewPCMCommandUA(input string, seekSec float64, reconnect bool, tag, userAge
 	}
 	if userAgent != "" {
 		args = append(args, "-user_agent", userAgent)
+	}
+	if len(headers) > 0 {
+		names := make([]string, 0, len(headers))
+		for name := range headers {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+
+		var block strings.Builder
+		for _, name := range names {
+			block.WriteString(name)
+			block.WriteString(": ")
+			block.WriteString(headers[name])
+			block.WriteString("\r\n")
+		}
+		args = append(args, "-headers", block.String())
 	}
 	args = append(args,
 		"-i", input,

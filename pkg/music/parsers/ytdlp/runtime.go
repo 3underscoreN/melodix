@@ -3,6 +3,8 @@ package ytdlp
 import (
 	"os/exec"
 	"sync"
+
+	"github.com/keshon/melodix/pkg/music/bilibiliapi"
 )
 
 // yt-dlp's own defaults are wrong for this project, and the difference only
@@ -64,12 +66,29 @@ func youtubeArgs() []string {
 	return youtubeOpts
 }
 
+// bilibiliHTTPChunkSize makes yt-dlp issue ranged requests. Measured against
+// live Bilibili CDNs, an open-ended GET is answered with HTTP 567 while a
+// ranged one succeeds; the native parser's ffmpeg request already sends a
+// Range header, so this brings the yt-dlp path to the same footing.
+const bilibiliHTTPChunkSize = "10M"
+
 // args builds a full yt-dlp argument list, prefixing the YouTube options.
 // The prefix is copied rather than appended to: youtubeArgs returns the shared
 // slice, and appending into it would let one invocation scribble on the next.
 func args(rest ...string) []string {
 	opts := youtubeArgs()
-	out := make([]string, 0, len(opts)+len(rest))
+	chunk := bilibiliChunkArgs(rest)
+	out := make([]string, 0, len(opts)+len(chunk)+len(rest))
 	out = append(out, opts...)
+	out = append(out, chunk...)
 	return append(out, rest...)
+}
+
+func bilibiliChunkArgs(rest []string) []string {
+	for _, arg := range rest {
+		if bilibiliapi.IsVideoURL(arg) {
+			return []string{"--http-chunk-size", bilibiliHTTPChunkSize}
+		}
+	}
+	return nil
 }

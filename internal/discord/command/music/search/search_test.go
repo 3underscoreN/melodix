@@ -105,6 +105,7 @@ func TestTagOfMapsSourceOption(t *testing.T) {
 		{"", sourceYouTube}, // default
 		{sources.YouTube, sourceYouTube},
 		{sources.SoundCloud, sourceSoundCloud},
+		{sources.Bilibili, sourceBilibili},
 	}
 	for _, tc := range cases {
 		tag, ok := tagOf(tc.option)
@@ -125,7 +126,7 @@ func TestTagOfMapsSourceOption(t *testing.T) {
 // The button tags are persisted in live choosers, so they are frozen strings.
 func TestSourceTagsAreStable(t *testing.T) {
 	t.Parallel()
-	if sourceYouTube != "yt" || sourceSoundCloud != "sc" {
+	if sourceYouTube != "yt" || sourceSoundCloud != "sc" || sourceBilibili != "bl" {
 		t.Fatal("source tags are a wire format and must not be renamed")
 	}
 }

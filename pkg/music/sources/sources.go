@@ -11,6 +11,7 @@ const (
 	YouTube    = "youtube"
 	Radio      = "radio"
 	SoundCloud = "soundcloud"
+	Bilibili   = "bilibili"
 )
 
 // TrackInfo is a resolver's product: page-level track metadata plus an ordered

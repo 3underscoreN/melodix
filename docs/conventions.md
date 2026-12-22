@@ -436,8 +436,9 @@ job line-exactly and off the shelf.
 On Windows, `conventions.bat` runs the checks. `build.cmd check` runs vet, build, lint and race tests.
 Use `build.cmd fmt` to inspect formatting.
 
-**[practice]** CI (`.github/workflows/build.yml`) runs vet, race tests, and
-lint on every push and PR, then cross-compiles all release targets.
+**[practice]** CI (`.github/workflows/gh-docker-image.yml`) runs vet, race
+tests and Compose checks when a `v*` tag is pushed, then builds and publishes
+the multi-architecture container image to GHCR.
 
 **[invariant]** `README.md` is generated, not hand-edited: change
 `README.md.tmpl` and run `go run ./cmd/readme` from the repo root.
@@ -468,9 +469,8 @@ found, what it cost some other project, or why the previous approach was
 wrong. Commit messages are the opposite case and stay as technical as they
 need to be, which is what makes leaving the detail out here cost nothing.
 
-**[invariant]** The release body comes from the **annotated tag's message
-body** — `.github/workflows/release.yml` reads `%(contents:body)` — so that is
-where the notes get written:
+**[invariant]** Release notes come from the **annotated tag's message body**
+— read with `%(contents:body)` — so that is where the notes get written:
 
 ```bash
 git tag -a --cleanup=verbatim vYYYY.MM.DD -F notes.md
@@ -524,14 +524,13 @@ to verify the full payload. The running guide owns the command reference.
 
 ## Container verification
 
-The `Container` workflow runs Go vet and race tests before building native
-Linux amd64 and arm64 images. It renders pull, source-build and optional routing
-configurations using `bash docker/check-compose.sh`. Each architecture runs
-`bash docker/check-image.sh <image>` to check offline startup, packaged assets,
-root execution, writes and persistence across container replacement. These checks use
-synthetic configuration and never connect to Discord. Publication runs only
-after both architecture checks pass; registry credentials belong in the
-`DOCKERHUB_TOKEN` repository Actions secret.
+The `gh-docker-image` workflow runs Go vet, race tests and Compose checks on
+`v*` tags, then builds native Linux amd64 and arm64 images. Each architecture
+runs `bash docker/check-image.sh <image>` to check offline startup, packaged
+assets, root execution, writes and persistence across container replacement.
+These checks use synthetic configuration and never connect to Discord.
+Publication to GHCR runs only after both architecture checks pass, using the
+repository's `GITHUB_TOKEN` with `packages: write` permission.
 
 Keep the Docker quick-start environment example small. The root `.env.example`
 and operating guide remain the full configuration reference. When adding a

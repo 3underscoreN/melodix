@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/keshon/melodix/pkg/music/sources"
+	"github.com/keshon/melodix/pkg/music/sources/bilibili"
 	"github.com/keshon/melodix/pkg/music/sources/youtube"
 )
 
@@ -21,6 +22,8 @@ func (s *Service) Search(source, query string, limit int) ([]sources.SearchResul
 		searcher = s.youtube
 	case sources.SoundCloud:
 		searcher = s.soundcloud
+	case sources.Bilibili:
+		searcher = s.bilibili
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrNotSearchable, source)
 	}
@@ -35,6 +38,8 @@ func (s *Service) HitURL(source, id string) (string, error) {
 		return youtube.VideoURL(id), nil
 	case sources.SoundCloud:
 		return s.soundcloud.PermalinkByID(id)
+	case sources.Bilibili:
+		return bilibili.VideoURL(id), nil
 	default:
 		return "", fmt.Errorf("%w: %s", ErrNotSearchable, source)
 	}

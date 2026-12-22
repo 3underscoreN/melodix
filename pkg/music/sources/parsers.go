@@ -13,6 +13,7 @@ const (
 	ParserYtdlpLink    = "ytdlp-link"
 	ParserYtdlpPipe    = "ytdlp-pipe"
 	ParserFFmpegLink   = "ffmpeg-link"
+	ParserBilibiliLink = "bilibili-link"
 )
 
 // PreferParser returns a new slice where selected is first (if present).

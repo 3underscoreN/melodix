@@ -35,6 +35,7 @@ const componentPrefix = "search"
 const (
 	sourceYouTube    = "yt"
 	sourceSoundCloud = "sc"
+	sourceBilibili   = "bl"
 
 	// customIDLimit is Discord's cap on a component id. YouTube ids are fixed
 	// at 11 characters so the budget is never close, but a source whose payload
@@ -82,6 +83,7 @@ func (c *Command) SlashDefinition() *adapter.SlashCommand {
 				Choices: []adapter.SlashChoice{
 					{Name: "YouTube", Value: sources.YouTube},
 					{Name: "SoundCloud", Value: sources.SoundCloud},
+					{Name: "Bilibili", Value: sources.Bilibili},
 				},
 			},
 		},
@@ -231,6 +233,8 @@ func tagOf(source string) (tag string, ok bool) {
 		return sourceYouTube, true
 	case sources.SoundCloud:
 		return sourceSoundCloud, true
+	case sources.Bilibili:
+		return sourceBilibili, true
 	default:
 		return "", false
 	}
@@ -245,6 +249,8 @@ func sourceOf(tag string) (source string, ok bool) {
 		return sources.YouTube, true
 	case sourceSoundCloud:
 		return sources.SoundCloud, true
+	case sourceBilibili:
+		return sources.Bilibili, true
 	default:
 		return "", false
 	}

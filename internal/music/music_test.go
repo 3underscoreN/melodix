@@ -101,6 +101,16 @@ func TestHitURLRebuildsYouTubeOffline(t *testing.T) {
 	}
 }
 
+func TestHitURLRebuildsBilibiliOffline(t *testing.T) {
+	t.Parallel()
+	s := New(&config.Config{}, nil, zerolog.Nop(), Hooks{})
+	// Bilibili video ids rebuild offline just like YouTube's.
+	url, err := s.HitURL("bilibili", "BV1tk4y1m7oR")
+	if err != nil || url != "https://www.bilibili.com/video/BV1tk4y1m7oR" {
+		t.Fatalf("url = %q, err = %v", url, err)
+	}
+}
+
 type noSink struct{}
 
 func (noSink) Sink(string) (sink.AudioSink, error) { return nil, errors.New("no audio in tests") }

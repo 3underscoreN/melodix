@@ -10,6 +10,7 @@ import (
 	"github.com/keshon/melodix/pkg/music/player"
 	"github.com/keshon/melodix/pkg/music/resolve"
 	"github.com/keshon/melodix/pkg/music/sink"
+	"github.com/keshon/melodix/pkg/music/sources/bilibili"
 	"github.com/keshon/melodix/pkg/music/sources/soundcloud"
 	"github.com/keshon/melodix/pkg/music/sources/youtube"
 	"github.com/rs/zerolog"
@@ -49,6 +50,7 @@ type Service struct {
 
 	youtube    *youtube.Searcher
 	soundcloud *soundcloud.Searcher
+	bilibili   *bilibili.Searcher
 }
 
 // New creates a service. store may be nil, in which case nothing is recorded
@@ -65,6 +67,7 @@ func New(cfg *config.Config, store *storage.Storage, log zerolog.Logger, hooks H
 
 		youtube:    youtube.NewSearcher(),
 		soundcloud: soundcloud.NewSearcher(),
+		bilibili:   bilibili.NewSearcher(),
 	}
 }
 

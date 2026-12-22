@@ -156,7 +156,7 @@ var checkedByOtherTools = map[string]toolEvidence{
 		want: []string{"enable:", "staticcheck", "govet"},
 	},
 	"race": {
-		file: []string{".github", "workflows", "build.yml"},
+		file: []string{".github", "workflows", "gh-docker-image.yml"},
 		want: []string{"-race"},
 	},
 }
@@ -385,10 +385,12 @@ var frozenPackages = map[string]map[string]string{
 		"ParserYtdlpLink":    "ytdlp-link",
 		"ParserYtdlpPipe":    "ytdlp-pipe",
 		"ParserFFmpegLink":   "ffmpeg-link",
+		"ParserBilibiliLink": "bilibili-link",
 		"Auto":               "auto",
 		"YouTube":            "youtube",
 		"Radio":              "radio",
 		"SoundCloud":         "soundcloud",
+		"Bilibili":           "bilibili",
 	},
 }
 
@@ -399,6 +401,7 @@ var frozenLiterals = map[string][]string{
 	"internal/discord/command/music/search/search.go": {
 		`sourceYouTube    = "yt"`,
 		`sourceSoundCloud = "sc"`,
+		`sourceBilibili   = "bl"`,
 	},
 }
 

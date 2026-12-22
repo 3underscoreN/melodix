@@ -17,7 +17,7 @@ func (Command) Aliases() []string   { return []string{"p"} }
 func (Command) Description() string { return "Play a music track" }
 func (Command) Category() string    { return "🎵 Music" }
 func (Command) Usage() string {
-	return "<link|query|history ids> [source=youtube|soundcloud|radio] [parser=…]"
+	return "<link|query|history ids> [source=youtube|soundcloud|bilibili|radio] [parser=…]"
 }
 
 func (Command) Run(c *cli.Context, args []string) error {
