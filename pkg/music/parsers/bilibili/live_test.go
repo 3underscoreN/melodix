@@ -31,6 +31,9 @@ func TestLiveOpen(t *testing.T) {
 	if opened.Title == "" {
 		t.Error("no title learned at open time")
 	}
+	if opened.ThumbnailURL == "" {
+		t.Error("no thumbnail learned at open time")
+	}
 	t.Logf("opened %q by %q, duration %s", opened.Title, opened.Artist, opened.Duration)
 }
 
@@ -51,5 +54,11 @@ func TestLiveYtdlpPipeOpensVideo(t *testing.T) {
 	if _, err := opened.Reader.ReadPacket(); err != nil {
 		t.Fatalf("no packet from opened stream: %v", err)
 	}
-	t.Logf("ytdlp-pipe opened duration %s", opened.Duration)
+	if opened.Title == "" {
+		t.Error("no title learned at open time")
+	}
+	if opened.ThumbnailURL == "" {
+		t.Error("no thumbnail learned at open time")
+	}
+	t.Logf("ytdlp-pipe opened %q, duration %s", opened.Title, opened.Duration)
 }

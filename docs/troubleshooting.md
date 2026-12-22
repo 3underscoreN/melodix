@@ -75,16 +75,16 @@ source consistently slower than playback. See [connection tuning](running.md#tun
 Extractor behavior can change upstream; record the affected release and source
 when checking for an update. Do not assume every 403 has the same cause.
 
-## History is missing or the storage directory is locked
+## The storage directory is locked
 
-Only one process can own `STORAGE_PATH`. The CLI falls back to playback without
-persistent history when another process owns it. Confirm which process is
-running and which directory its configuration selects. Stop the owner cleanly
-before moving or restoring data; do not delete its lock while it runs.
+Only one process can own `STORAGE_PATH`. The CLI falls back to an in-memory
+cache index when another process owns it. Confirm which process is running and
+which directory its configuration selects. Stop the owner cleanly before moving
+or restoring data; do not delete its lock while it runs.
 
-The pending queue is in memory. Restarting the process clears it even when
-history is present. A cache directory is audio storage, not a queue backup.
-Follow the [backup and restore procedure](running.md#persistent-data-and-restart-behavior).
+The pending queue is in memory. Restarting the process clears it, and a cache
+directory is audio storage, not a queue backup. Follow the
+[backup and restore procedure](running.md#persistent-data-and-restart-behavior).
 
 ## A Docker setting has no effect
 

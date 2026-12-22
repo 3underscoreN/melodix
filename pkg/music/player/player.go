@@ -87,20 +87,12 @@ type Resolver interface {
 	Resolve(input, source, parser string) ([]sources.TrackInfo, error)
 }
 
-// PlaybackRecorder is called once a track has actually produced audio — the
-// first packet, not a successful Open — to persist guild playback history.
-// Track carries the parser that produced it, so a parser that opened and then
-// died is never recorded. Discord wiring sets guildID; CLI leaves recorder nil.
-type PlaybackRecorder interface {
-	Record(guildID string, playedAt time.Time, track parsers.Track)
-}
-
 // Player is a queue-based playback engine: it resolves input through a
 // Resolver, opens tracks via the parser registry with recovery, and streams the
 // resulting Opus packets to an AudioSink. One Player per playback target.
 type Player struct {
-	// mu protects queue, run and the fields of the run it points to, target,
-	// guildID and recorder.
+	// mu protects queue, run and the fields of the run it points to, target
+	// and guildID.
 	mu sync.Mutex
 	// playNextMu serializes dequeue + startTrack, the slow Open phase included,
 	// so two concurrent PlayNext calls cannot start two tracks.
@@ -122,11 +114,9 @@ type Player struct {
 
 	// target is the voice channel id for Discord, or "" for CLI/non-voice.
 	target string
-	// guildID is set by the Discord voice layer for playback recording; it is
+	// guildID is set by the Discord voice layer for failure reporting; it is
 	// empty for the CLI.
 	guildID string
-	// recorder persists successful starts (nil for CLI).
-	recorder PlaybackRecorder
 
 	log zerolog.Logger
 
@@ -203,19 +193,11 @@ func NewWithOptions(sinkProvider sink.Provider, res Resolver, opts Options) *Pla
 	}
 }
 
-// SetGuildID sets the Discord guild id, which the playback recorder is invoked
-// with. Unset for the CLI.
+// SetGuildID sets the Discord guild id used for failure reporting. Unset for
+// the CLI.
 func (p *Player) SetGuildID(guildID string) {
 	p.mu.Lock()
 	p.guildID = guildID
-	p.mu.Unlock()
-}
-
-// SetRecorder sets an optional callback invoked once a track has actually
-// produced audio (see PlaybackRecorder). Pass nil to disable.
-func (p *Player) SetRecorder(r PlaybackRecorder) {
-	p.mu.Lock()
-	p.recorder = r
 	p.mu.Unlock()
 }
 
@@ -259,6 +241,7 @@ func (p *Player) EnqueueTrackInfos(tracksInfo []sources.TrackInfo) error {
 		tracks = append(tracks, parsers.Track{
 			URL:           trackInfo.URL,
 			Title:         trackInfo.Title,
+			ThumbnailURL:  trackInfo.ThumbnailURL,
 			CurrentParser: trackInfo.AvailableParsers[0],
 			SourceInfo:    trackInfo,
 		})
@@ -318,8 +301,6 @@ func (p *Player) PlayNext(target string) error {
 			continue
 		}
 
-		// History is written from onParserConfirmed, once a parser has actually
-		// produced audio — opening one proves nothing (see RecoveryStream.Open).
 		p.log.Info().
 			Str("title", started.Title).
 			Str("parser", started.CurrentParser).
@@ -738,10 +719,10 @@ func (p *Player) runPlayback(r *run, rs *stream.RecoveryStream) error {
 }
 
 // onParserConfirmed runs when RecoveryStream proves a parser is actually
-// producing audio. It is the one point where "what is playing" becomes known,
-// so it owns both the history row and the UI refresh: a mid-track switch (the
-// previous parser opened, then died on its first read) re-emits StatusPlaying
-// the Now Playing embed stops naming a parser that never played.
+// producing audio. That is the point where "what is playing" becomes known if
+// a mid-track switch happens: the previous parser opened, then died on its
+// first read, so this re-emits StatusPlaying and the Now Playing embed stops
+// naming a parser that never played.
 // Called from the playback goroutine; must not be called with p.mu held.
 func (p *Player) onParserConfirmed(r *run, info stream.OpenInfo) {
 	parser := info.Parser
@@ -759,20 +740,9 @@ func (p *Player) onParserConfirmed(r *run, info stream.OpenInfo) {
 	stale := r.announced != parser
 	announced := r.announced
 	r.announced = parser
-	gid := p.guildID
-	rec := p.recorder
-	record := rec != nil && gid != "" && !r.recorded
-	if record {
-		r.recorded = true
-	}
 	confirmed := r.track.Clone()
 	p.mu.Unlock()
 
-	if record {
-		// Future: listened-duration aggregation would need completion callbacks,
-		// from here or from runPlayback.
-		rec.Record(gid, time.Now(), confirmed)
-	}
 	if !stale {
 		return // the UI already names this parser (same parser reopened)
 	}

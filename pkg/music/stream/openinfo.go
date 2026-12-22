@@ -28,9 +28,10 @@ type OpenInfo struct {
 	// often better than the resolver's -- a search result carries what the
 	// search page said, the parser carries what the media itself says -- and
 	// are empty when the parser had nothing to add.
-	Title    string
-	Artist   string
-	Duration time.Duration
+	Title        string
+	Artist       string
+	Duration     time.Duration
+	ThumbnailURL string
 }
 
 // Apply writes this stream's findings onto a track, leaving fields the parser
@@ -52,6 +53,9 @@ func (i OpenInfo) Apply(track *parsers.Track) {
 	if i.Duration > 0 {
 		track.Duration = i.Duration
 	}
+	if i.ThumbnailURL != "" {
+		track.ThumbnailURL = i.ThumbnailURL
+	}
 }
 
 // openInfo snapshots the stream's own track. Called only from the goroutine
@@ -59,11 +63,12 @@ func (i OpenInfo) Apply(track *parsers.Track) {
 // path from the reader.
 func (rs *RecoveryStream) openInfo() OpenInfo {
 	return OpenInfo{
-		Parser:      rs.track.CurrentParser,
-		Passthrough: rs.track.Passthrough,
-		Cached:      rs.track.Cached,
-		Title:       rs.track.Title,
-		Artist:      rs.track.Artist,
-		Duration:    rs.track.Duration,
+		Parser:       rs.track.CurrentParser,
+		Passthrough:  rs.track.Passthrough,
+		Cached:       rs.track.Cached,
+		Title:        rs.track.Title,
+		Artist:       rs.track.Artist,
+		Duration:     rs.track.Duration,
+		ThumbnailURL: rs.track.ThumbnailURL,
 	}
 }

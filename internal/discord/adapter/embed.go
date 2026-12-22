@@ -11,12 +11,13 @@ package adapter
 // "whatever the responder's default is", which is what almost every caller
 // wants and none of them should have to say.
 type Embed struct {
-	Title       string
-	Description string
-	Color       int
-	Footer      string
-	ImageURL    string
-	Fields      []EmbedField
+	Title        string
+	Description  string
+	Color        int
+	Footer       string
+	ImageURL     string
+	ThumbnailURL string
+	Fields       []EmbedField
 }
 
 // EmbedField is one name/value row. Inline packs rows side by side.

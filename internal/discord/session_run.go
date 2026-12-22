@@ -11,7 +11,6 @@ import (
 	"github.com/disgoorg/disgo/gateway"
 	"github.com/keshon/command"
 
-	"github.com/keshon/melodix/internal/discord/audit"
 	"github.com/keshon/melodix/internal/discord/session"
 	"github.com/keshon/melodix/internal/discord/slashsync"
 	"github.com/keshon/melodix/internal/discord/voice/voicesink"
@@ -34,12 +33,9 @@ func (b *Bot) RunSession(ctx context.Context) error {
 	notifyUnhealthy := b.makeSessionUnhealthyNotifier(disconnected)
 
 	// Built before the session opens so nothing is missed between connecting
-	// and wiring. The syncer and recorder need the client, which does not exist
-	// yet, so they are filled in once it does.
-	var (
-		syncer   *slashsync.Syncer
-		recorder *audit.Recorder
-	)
+	// and wiring. The syncer needs the client, which does not exist yet, so it
+	// is filled in once it does.
+	var syncer *slashsync.Syncer
 
 	dave := voicesink.NewDaveRegistry()
 	tracker := watchdog.NewTracker()
@@ -73,10 +69,10 @@ func (b *Bot) RunSession(ctx context.Context) error {
 				b.onGuildJoin(e, syncer)
 			}),
 			bot.NewListenerFunc(func(e *events.ApplicationCommandInteractionCreate) {
-				b.onApplicationCommand(e, syncer, recorder)
+				b.onApplicationCommand(e, syncer)
 			}),
 			bot.NewListenerFunc(func(e *events.ComponentInteractionCreate) {
-				b.onComponentInteraction(e, recorder)
+				b.onComponentInteraction(e)
 			}),
 		},
 	})
@@ -86,7 +82,6 @@ func (b *Bot) RunSession(ctx context.Context) error {
 
 	client := session.Client()
 	syncer = slashsync.NewSyncer(client, command.DefaultRegistry, b.log)
-	recorder = audit.NewRecorder(client, b.storage, b.log)
 
 	b.setConn(&conn{client: client, dave: dave})
 	defer b.clearConn()

@@ -67,8 +67,8 @@ Discord-specific belongs in `internal/`. Checked by
 `TestLibraryStaysDiscordFree`.
 
 **[enforced: adapter-boundary]** Only the Discord transport names a Discord
-client library: the `internal/discord` root, `audit`, `perm`, `reply`,
-`session`, `slashsync` and `voice/voicesink`, listed package by package.
+client library: the `internal/discord` root, `perm`, `reply`, `session`,
+`slashsync` and `voice/voicesink`, listed package by package.
 Everything else — commands, middleware, readme generation, `cmd` — reaches
 Discord through `adapter`'s neutral types, so swapping the library is the
 transport's problem rather than the whole tree's. Checked by
@@ -133,10 +133,9 @@ honest about what it is, not laziness.
 ## Frozen identifiers
 
 **[enforced: frozen-identifiers]** Parser registry keys (`ytnative-link`,
-`kkdai-pipe`, and so on) and source names (`youtube`, etc.) are persisted in
-guild playback history and
-registered as slash-command choices, so they cannot be renamed later — add new
-ones instead of touching existing ones. The constants live in
+`kkdai-pipe`, and so on) and source names (`youtube`, etc.) are registered as
+slash-command choices, so they cannot be renamed later — add new ones instead
+of touching existing ones. The constants live in
 `pkg/music/sources/parsers.go` and `sources.go`; the registry mapping lives in
 `pkg/music/stream/stream.go`. `TestFrozenIdentifiers` pins every value.
 
@@ -410,7 +409,7 @@ found that.
   - a button on a `/search` chooser after `/settings` has disabled the music
     group, which should be refused.
 - `cmd/cli` exercises everything but Discord: `go run ./cmd/cli`, then
-  `play <url>`, `search <query>`, `next`, `queue`, `history`, `stop`.
+  `play <url>`, `search <query>`, `next`, `queue`, `stop`.
 
 ## Formatting & CI
 

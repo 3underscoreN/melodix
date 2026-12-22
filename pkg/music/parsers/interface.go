@@ -27,7 +27,8 @@ type Opened struct {
 	// Title, Artist and Duration are the media's own view of the track, often
 	// better than the resolver's. Empty or zero means the parser learned
 	// nothing, not that the track has no title or no length.
-	Title    string
-	Artist   string
-	Duration time.Duration
+	Title        string
+	Artist       string
+	Duration     time.Duration
+	ThumbnailURL string
 }

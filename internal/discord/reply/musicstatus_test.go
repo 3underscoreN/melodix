@@ -87,3 +87,13 @@ func TestNowPlayingEmbedChips(t *testing.T) {
 		})
 	}
 }
+
+func TestNowPlayingEmbedCarriesThumbnail(t *testing.T) {
+	t.Parallel()
+	tr := track("bilibili", "bilibili-link", "Uploader", 212*time.Second)
+	tr.ThumbnailURL = "https://i0.hdslb.com/cover.jpg"
+	embed := NowPlayingEmbed(tr)
+	if embed.ThumbnailURL != tr.ThumbnailURL {
+		t.Fatalf("thumbnail = %q, want %q", embed.ThumbnailURL, tr.ThumbnailURL)
+	}
+}

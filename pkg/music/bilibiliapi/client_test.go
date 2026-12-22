@@ -173,7 +173,8 @@ func TestVideoAndAudioURL(t *testing.T) {
 		}
 		io.WriteString(w, `{"code":0,"data":{
 			"bvid":"BV1tk4y1m7oR","aid":754037068,"cid":219563057,
-			"title":"【Daft Punk】Get lucky 1080p","duration":365,
+			"title":"【Daft Punk】Get lucky 1080p",
+			"pic":"http://i0.hdslb.com/cover.jpg","duration":365,
 			"owner":{"name":"Davis猫猫"},
 			"pages":[{"cid":219563057,"page":1,"part":"main","duration":365}]
 		}}`)
@@ -203,6 +204,9 @@ func TestVideoAndAudioURL(t *testing.T) {
 	}
 	if info.Title != "【Daft Punk】Get lucky 1080p" || info.Owner.Name != "Davis猫猫" {
 		t.Fatalf("info = %+v", info)
+	}
+	if info.Pic != "http://i0.hdslb.com/cover.jpg" {
+		t.Fatalf("pic = %q", info.Pic)
 	}
 	if len(info.Pages) != 1 || info.Pages[0].CID != 219563057 {
 		t.Fatalf("pages = %+v", info.Pages)
@@ -271,6 +275,22 @@ func TestAPIErrors(t *testing.T) {
 	if err := c.getJSON("/broken", nil, "", &struct{}{}); err == nil ||
 		!strings.Contains(err.Error(), "502") {
 		t.Fatalf("getJSON error = %v, want status", err)
+	}
+}
+
+func TestImageURL(t *testing.T) {
+	t.Parallel()
+	cases := map[string]string{
+		"":                              "",
+		"//i0.hdslb.com/a.jpg":          "https://i0.hdslb.com/a.jpg",
+		"http://i0.hdslb.com/a.jpg":     "https://i0.hdslb.com/a.jpg",
+		"https://i0.hdslb.com/a.jpg":    "https://i0.hdslb.com/a.jpg",
+		" https://i0.hdslb.com/a.jpg  ": "https://i0.hdslb.com/a.jpg",
+	}
+	for raw, want := range cases {
+		if got := ImageURL(raw); got != want {
+			t.Errorf("ImageURL(%q) = %q, want %q", raw, got, want)
+		}
 	}
 }
 

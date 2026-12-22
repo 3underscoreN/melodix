@@ -77,7 +77,6 @@ var project = struct {
 	bannedLibraryImports: []string{"discordgo", "disgo", "melodix/internal"},
 	discordTransport: []string{
 		"internal/discord",
-		"internal/discord/audit",
 		"internal/discord/perm",
 		"internal/discord/reply",
 		"internal/discord/session",
@@ -406,7 +405,7 @@ var frozenLiterals = map[string][]string{
 }
 
 // TestFrozenIdentifiers pins the strings that outlive the code holding them.
-// Parser keys and source names sit in guild playback history and in registered
+// Parser keys and source names sit in slash-command choices and in registered
 // slash-command choices; the /search source tags sit inside component ids on
 // choosers already posted in channels, which come back when someone presses a
 // button long after a restart. Renaming any of them silently breaks data that
@@ -425,7 +424,7 @@ func TestFrozenIdentifiers(t *testing.T) {
 			gotVal, ok := got[name]
 			if !ok {
 				t.Errorf("%s.%s is pinned but no longer exists — it is persisted "+
-					"in playback history; deleting it strands that data", pkgPath, name)
+					"in command choices; deleting it strands that data", pkgPath, name)
 				continue
 			}
 			if gotVal != wantVal {

@@ -1,5 +1,5 @@
-// Package tracklist renders tracks as the lines of a music embed -- the
-// queue, search results, history -- in Discord's markdown.
+// Package tracklist renders tracks as the lines of a music embed -- the queue
+// and search results -- in Discord's markdown.
 package tracklist
 
 import (
@@ -65,7 +65,7 @@ func QueueLine(pos int, title, url string, d time.Duration) string {
 
 // trackLabel renders a track as a link with an optional duration chip, falling
 // back to the bare URL when there is no title and to a placeholder when there
-// is neither. Long titles get the same middle ellipsis as history rows.
+// is neither. Long titles get the same middle ellipsis as queue rows.
 func trackLabel(title, url string, d time.Duration) string {
 	name := strings.TrimSpace(title)
 	url = strings.TrimSpace(url)

@@ -196,6 +196,9 @@ func (rs *RecoveryStream) learn(opened parsers.Opened) {
 	if opened.Duration > 0 {
 		rs.track.Duration = opened.Duration
 	}
+	if opened.ThumbnailURL != "" {
+		rs.track.ThumbnailURL = opened.ThumbnailURL
+	}
 }
 
 // startCacheWrite begins caching a clean from-start play of an as-yet-uncached

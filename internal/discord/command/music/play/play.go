@@ -29,7 +29,7 @@ func (c *Command) SlashDefinition() *adapter.SlashCommand {
 			{
 				Type:        adapter.OptionString,
 				Name:        "input",
-				Description: "Link, search query, or history id(s)",
+				Description: "Link or search query",
 				Required:    true,
 			},
 			{

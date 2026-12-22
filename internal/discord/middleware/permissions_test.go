@@ -33,7 +33,7 @@ func invocationAs(userID string, cfg *config.Config) *command.Invocation {
 }
 
 // DEVELOPER_ID runs a gated command with no roles at all: the backdoor for
-// running /maintenance (including the database dump) and /settings on a guild
+// running /settings on a guild
 // that never granted the operator an admin role.
 func TestDeveloperBypassesPermissionCheck(t *testing.T) {
 	var ran bool

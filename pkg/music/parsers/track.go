@@ -16,15 +16,16 @@ import (
 // CurrentParser as fallbacks engage.
 //
 // A Track has exactly one writer at a time, and it is whoever is driving the
-// stream it describes. Anything that merely reads one -- a queue listing, a
-// status embed, a history row -- takes a Clone, because the fields a parser
+// stream it describes. Anything that merely reads one -- a queue listing or a
+// status embed -- takes a Clone, because the fields a parser
 // fills in are written while that reader may be rendering. Handing out the
 // same Track to a reader and to an opener is the one way to misuse this type.
 type Track struct {
-	URL      string
-	Title    string
-	Artist   string
-	Duration time.Duration
+	URL          string
+	Title        string
+	Artist       string
+	Duration     time.Duration
+	ThumbnailURL string
 	// CurrentParser is the registry key of the parser currently playing this
 	// track (starts as the first preference, updated by recovery fallback).
 	CurrentParser string

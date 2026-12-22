@@ -30,6 +30,9 @@ func ytdlpLink(track parsers.Track, seekSec float64) (parsers.Opened, error) {
 
 	type ytdlpInfo struct {
 		Duration    float64           `json:"duration"`
+		Title       string            `json:"title"`
+		Uploader    string            `json:"uploader"`
+		Thumbnail   string            `json:"thumbnail"`
 		Formats     []format          `json:"formats"`
 		URL         string            `json:"url"`
 		HTTPHeaders map[string]string `json:"http_headers,omitempty"`
@@ -68,9 +71,12 @@ func ytdlpLink(track parsers.Track, seekSec float64) (parsers.Opened, error) {
 		return parsers.Opened{}, err
 	}
 	return parsers.Opened{
-		Reader:   r,
-		Cleanup:  cleanup,
-		Duration: time.Duration(info.Duration * float64(time.Second)),
+		Reader:       r,
+		Cleanup:      cleanup,
+		Title:        info.Title,
+		Artist:       info.Uploader,
+		Duration:     time.Duration(info.Duration * float64(time.Second)),
+		ThumbnailURL: info.Thumbnail,
 	}, nil
 }
 

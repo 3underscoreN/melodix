@@ -20,7 +20,7 @@ func main() {
 
 	// The bot's commands are only described here, never run, so they get no
 	// bot to run against.
-	botcatalog.Register(nil, log)
+	botcatalog.Register(nil)
 	terminal := cli.NewRegistry()
 	clicatalog.Register(terminal)
 

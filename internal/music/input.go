@@ -2,69 +2,52 @@ package music
 
 import (
 	"errors"
-	"strconv"
+	"regexp"
 	"strings"
-	"unicode"
 )
 
-// maxBatchItems limits the history ids or URLs one request may queue, so a
-// single command cannot hold a guild's lane for a hundred resolves.
+// maxBatchItems limits the URLs one request may queue, so a single command
+// cannot hold a guild's lane for a hundred resolves.
 const maxBatchItems = 15
 
-// ErrTooManyItems is returned when the parsed id or URL count exceeds
-// maxBatchItems.
+// ErrTooManyItems is returned when the parsed URL count exceeds maxBatchItems.
 var ErrTooManyItems = errors.New("too many items in one request")
+
+var httpURLRe = regexp.MustCompile(`https?://[^\s]+`)
+
+// urlTrimCutset strips punctuation that commonly trails a pasted URL, such as
+// the Chinese brackets and full stops found in copied share messages.
+const urlTrimCutset = ".,;:!?)]}>，。；：！？、）】》」』"
 
 // InputKind is what a play request names.
 type InputKind int
 
 const (
-	InputHistoryIDs InputKind = iota
-	InputURLs
+	InputURLs InputKind = iota
 	InputQuery
 )
 
-// Input is a parsed play request: history ids, several URLs, or one query.
+// Input is a parsed play request: one or more URLs found anywhere in the
+// input, or a search query when no URL is present.
 type Input struct {
-	Kind       InputKind
-	HistoryIDs []uint64
-	URLs       []string
+	Kind InputKind
+	URLs []string
 	// Query is the full trimmed string for a single resolver call (search/title
 	// or a lone URL token).
 	Query string
 }
 
-// ParseInput classifies play text as history ids, multiple URLs, or one
-// resolver query. source/parser apply only to the resolver (query/URL) path;
-// callers may ignore them for history ids.
+// ParseInput extracts every http(s) URL from s, falling back to treating the
+// whole input as a query only when there is no URL at all. Share-message text
+// around a copied URL is ignored rather than becoming part of a search.
 func ParseInput(s string) (Input, error) {
 	trimmed := strings.TrimSpace(s)
 	if trimmed == "" {
 		return Input{}, errors.New("empty input")
 	}
 
-	tokens := splitPlayTokens(trimmed)
-	if len(tokens) == 0 {
-		return Input{}, errors.New("empty input")
-	}
-
-	if tokensAllNumeric(tokens) {
-		ids := make([]uint64, 0, len(tokens))
-		for _, t := range tokens {
-			id, err := strconv.ParseUint(t, 10, 64)
-			if err != nil {
-				return Input{}, err
-			}
-			ids = append(ids, id)
-		}
-		if len(ids) > maxBatchItems {
-			return Input{}, ErrTooManyItems
-		}
-		return Input{Kind: InputHistoryIDs, HistoryIDs: ids}, nil
-	}
-
-	urls := collectHTTPTokens(tokens)
-	if len(urls) >= 2 {
+	urls := extractHTTPURLs(trimmed)
+	if len(urls) > 0 {
 		if len(urls) > maxBatchItems {
 			return Input{}, ErrTooManyItems
 		}
@@ -74,37 +57,18 @@ func ParseInput(s string) (Input, error) {
 	return Input{Kind: InputQuery, Query: trimmed}, nil
 }
 
-func splitPlayTokens(s string) []string {
-	return strings.FieldsFunc(s, func(r rune) bool {
-		return unicode.IsSpace(r) || r == ';' || r == ','
-	})
-}
-
-func tokensAllNumeric(tokens []string) bool {
-	for _, t := range tokens {
-		if t == "" {
-			return false
-		}
-		for _, r := range t {
-			if r < '0' || r > '9' {
-				return false
-			}
-		}
+func extractHTTPURLs(s string) []string {
+	matches := httpURLRe.FindAllString(s, -1)
+	if len(matches) == 0 {
+		return nil
 	}
-	return true
-}
-
-func isHTTPURL(s string) bool {
-	ls := strings.ToLower(s)
-	return strings.HasPrefix(ls, "http://") || strings.HasPrefix(ls, "https://")
-}
-
-func collectHTTPTokens(tokens []string) []string {
-	var out []string
-	for _, t := range tokens {
-		if isHTTPURL(t) {
-			out = append(out, t)
+	urls := make([]string, 0, len(matches))
+	for _, match := range matches {
+		raw := strings.TrimRight(match, urlTrimCutset)
+		if raw == "" {
+			continue
 		}
+		urls = append(urls, raw)
 	}
-	return out
+	return urls
 }

@@ -25,8 +25,11 @@ func ytdlpPipe(track parsers.Track, seekSec float64) (parsers.Opened, error) {
 	}
 
 	type ytdlpInfo struct {
-		Duration float64  `json:"duration"`
-		Formats  []format `json:"formats"`
+		Duration  float64  `json:"duration"`
+		Title     string   `json:"title"`
+		Uploader  string   `json:"uploader"`
+		Thumbnail string   `json:"thumbnail"`
+		Formats   []format `json:"formats"`
 	}
 
 	var info ytdlpInfo
@@ -65,6 +68,9 @@ func ytdlpPipe(track parsers.Track, seekSec float64) (parsers.Opened, error) {
 			_ = ytdlp.Process.Kill()
 			_ = ytdlp.Wait()
 		},
-		Duration: time.Duration(info.Duration * float64(time.Second)),
+		Title:        info.Title,
+		Artist:       info.Uploader,
+		Duration:     time.Duration(info.Duration * float64(time.Second)),
+		ThumbnailURL: info.Thumbnail,
 	}, nil
 }

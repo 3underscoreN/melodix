@@ -111,7 +111,7 @@ chmod +x melodix-cli
 At its prompt, enter `help`, `play <link>`, `queue`, then `stop`. Confirm audio
 plays through your speakers; `quit` exits. The [playback guide](playback.md#terminal-player)
 explains query and source selection. If the bot already owns the same storage
-directory, the CLI runs without persistent history and with an in-memory cache index.
+directory, the CLI runs with an in-memory cache index.
 
 ## Build from source
 
@@ -231,7 +231,7 @@ network where the bot will run.
 
 ## Persistent data and restart behavior
 
-`STORAGE_PATH` holds history, server settings and the cache index in a datastore
+`STORAGE_PATH` holds server settings and the cache index in a datastore
 directory with a lock, write-ahead log and snapshots. One process owns it at a time.
 
 To back up: stop Melodix with Ctrl+C, wait for it to exit, then copy the whole
@@ -247,12 +247,12 @@ new instance before removing the old installation. To roll back, stop the new
 process and use the old release with its pre-update data backup; do not assume
 data written by a newer version is backward compatible.
 
-The optional audio cache lives at `CACHE_DIR`, separate from history.
+The optional audio cache lives at `CACHE_DIR`, separate from server settings.
 `CACHE_PERSISTENT=false` clears it on startup. Stop playback before manually
 clearing a cache directory. Docker paths must stay under its mounted data folder.
 
 Discord session reconnects preserve the in-memory queue. A full process restart
-clears it. Neither history nor the track cache restores a pending queue.
+clears it, and the track cache does not restore a pending queue.
 
 ## Configuration
 
@@ -270,7 +270,7 @@ disable automatic sync.
 | `STORAGE_PATH`            | Directory the datastore owns (write-ahead log + snapshots). Locked to one process. | `./data/store` |
 | `INIT_SLASH_COMMANDS`     | Sync slash commands on startup; set to `false` to disable. | `true`                  |
 | `DISCORD_GUILD_BLACKLIST` | Comma-separated guild IDs the bot will leave on sight.      | (none)                  |
-| `DEVELOPER_ID` | Your Discord user ID. Runs every command on every server regardless of roles — for running /maintenance (with its database dump) and /settings without an admin role. Treat as a credential; empty disables it. | (none) |
+| `DEVELOPER_ID` | Your Discord user ID. Runs every command on every server regardless of roles — for running /settings without an admin role. Treat as a credential; empty disables it. | (none) |
 
 ### Playback and cache
 

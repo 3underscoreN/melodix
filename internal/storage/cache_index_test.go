@@ -23,7 +23,7 @@ func TestCacheIndexRoundTrip(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	got, ok := m["youtube:x"]
-	if !ok || got.File != "abc.mxo" || got.Bytes != 10 || got.Title != "T" {
+	if !ok || got.File != "abc.mxo" || got.Bytes != 10 || got.Packets != 2 || got.Title != "T" {
 		t.Fatalf("round-trip mismatch: %+v", m)
 	}
 
@@ -32,49 +32,6 @@ func TestCacheIndexRoundTrip(t *testing.T) {
 	}
 	if m, _ := idx.Load(); len(m) != 0 {
 		t.Fatalf("entry should be gone after Delete: %+v", m)
-	}
-}
-
-// The cache index lives in its own collection, so it must not appear in a
-// guild's export (it is global, not per-guild data).
-func TestCacheIndexIsNotGuildData(t *testing.T) {
-	s := newTestStorage(t)
-	if err := s.CacheIndex().Put(cache.Entry{ID: "youtube:x", File: "a.mxo"}); err != nil {
-		t.Fatalf("Put: %v", err)
-	}
-	if err := s.SetCommand("g1", "c", "cn", "gn", "u", "un", "/play"); err != nil {
-		t.Fatalf("SetCommand: %v", err)
-	}
-
-	export, err := s.ExportGuild("g1")
-	if err != nil {
-		t.Fatalf("ExportGuild: %v", err)
-	}
-	if len(export.CommandsHistory) != 1 || export.CommandsHistory[0].Command != "/play" {
-		t.Fatalf("guild export should carry its command log: %+v", export)
-	}
-	if export.GuildID != "g1" {
-		t.Fatalf("guild id: %q", export.GuildID)
-	}
-}
-
-func TestCommandLogTrims(t *testing.T) {
-	s := newTestStorage(t)
-	for i := 0; i < commandHistoryLimit+5; i++ {
-		if err := s.SetCommand("g", "c", "cn", "gn", "u", "un", "/play"); err != nil {
-			t.Fatalf("SetCommand %d: %v", i, err)
-		}
-	}
-	rows, err := s.CommandHistory("g")
-	if err != nil {
-		t.Fatalf("CommandHistory: %v", err)
-	}
-	if len(rows) != commandHistoryLimit {
-		t.Fatalf("command log len = %d, want %d", len(rows), commandHistoryLimit)
-	}
-	// Oldest-first, and the oldest surviving id is the 6th ever written.
-	if rows[0].ID != 6 {
-		t.Fatalf("oldest surviving id = %d, want 6", rows[0].ID)
 	}
 }
 

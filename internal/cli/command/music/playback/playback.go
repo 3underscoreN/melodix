@@ -8,7 +8,6 @@ import (
 	"fmt"
 
 	"github.com/keshon/melodix/internal/cli"
-	"github.com/keshon/melodix/internal/music"
 	"github.com/keshon/melodix/pkg/music/player"
 )
 
@@ -45,12 +44,5 @@ func TracksAdded(added int) string {
 
 // AddError words a failed music.Add.
 func AddError(c *cli.Context, err error) {
-	switch {
-	case errors.Is(err, music.ErrHistoryUnavailable):
-		c.Println("Playback history is not available: the bot holds the data directory, or storage failed to open.")
-	case errors.Is(err, music.ErrUnknownHistoryID):
-		c.Println("Unknown history id. It may have been removed when the list was trimmed, or the id is wrong.")
-	default:
-		c.Println("Error:", err)
-	}
+	c.Println("Error:", err)
 }

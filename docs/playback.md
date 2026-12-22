@@ -12,17 +12,17 @@ has its own player and queue.
 /play http://stream-uk1.radioparadise.com/aac-320
 ```
 
-A bare query selects a YouTube result. You can also supply a SoundCloud track
-link or an internet radio stream URL. SoundCloud and radio need FFmpeg on the
-machine running the bot. Source and parser options are advanced overrides;
-leave them automatic until the normal path works.
+A bare query selects a YouTube result. You can also supply a SoundCloud or
+Bilibili track link or an internet radio stream URL. SoundCloud, Bilibili and
+radio need FFmpeg on the machine running the bot. Source and parser options are
+advanced overrides; leave them automatic until the normal path works.
 
 ## Choose a search result
 
 Use `/search` with a query to see five results with uploader and duration, then
 press the numbered button for the track you want. A pick starts playback or
 adds to the queue. Its Now Playing status is public; the chooser is private.
-The `source` option can select YouTube or SoundCloud.
+The `source` option can select YouTube, SoundCloud or Bilibili.
 
 ## Play a playlist or mix
 
@@ -55,20 +55,6 @@ adds tracks to the queue; `/next` starts the next track unpaused. `/stop` also
 works while paused. Audio already buffered by your device may take a moment
 to stop. Live sources cannot promise a time-shifted replay after a long pause.
 
-## Replay history
-
-Use `/history` to find an entry's ID, then:
-
-```text
-/play 42
-/play 45 16 15
-```
-
-The second command queues those entries in that order. History records tracks
-that produced audio, not every failed request. It is separate from the optional
-audio cache: a history entry can require a new network fetch. See
-[storage and restart behavior](running.md#persistent-data-and-restart-behavior).
-
 ## Terminal player
 
 Start `melodix-cli` as described in [Running Melodix](running.md#cli-player).
@@ -81,15 +67,14 @@ queue
 pause
 resume
 next
-history
 stop
 quit
 ```
 
-Search asks which result to queue. `play <link|query|history ids>` also accepts
-`source=youtube|soundcloud|radio` and a parser override; `search` supports
-`source=youtube|soundcloud`. Run `help` for current usage. The small library
-example is a different program with a smaller command set.
+Search asks which result to queue. `play <link|query>` also accepts
+`source=youtube|soundcloud|bilibili|radio` and a parser override; `search`
+supports `source=youtube|soundcloud|bilibili`. Run `help` for current usage.
+The small library example is a different program with a smaller command set.
 
 ## Find commands or diagnose a failure
 

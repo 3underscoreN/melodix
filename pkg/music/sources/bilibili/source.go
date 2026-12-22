@@ -14,13 +14,16 @@ const Name string = "bilibili"
 
 // Source resolves Bilibili video URLs and search queries.
 type Source struct {
+	api      *bilibiliapi.Client
 	searcher *Searcher
 }
 
 // New creates the Bilibili source.
 func New() *Source {
+	api := bilibiliapi.Default()
 	return &Source{
-		searcher: NewSearcher(),
+		api:      api,
+		searcher: &Searcher{api: api},
 	}
 }
 
@@ -47,17 +50,31 @@ func (s *Source) Resolve(input string, selectedParser string) ([]source.TrackInf
 		if !s.Match(input) {
 			return nil, errors.New("bilibili: invalid URL format")
 		}
-		if ref, ok := bilibiliapi.ParseVideoURL(input); ok {
-			input = ref.URL()
+		track := source.TrackInfo{
+			URL:              input,
+			SourceName:       Name,
+			AvailableParsers: preferred,
 		}
-		return []source.TrackInfo{
-			{
-				URL:              input,
-				Title:            "",
-				SourceName:       Name,
-				AvailableParsers: preferred,
-			},
-		}, nil
+		ref, ok := bilibiliapi.ParseVideoURL(input)
+		if ok {
+			track.URL = ref.URL()
+		} else if s.api != nil {
+			resolved, err := s.api.ResolveVideo(input)
+			if err == nil {
+				ref, ok = resolved, true
+				track.URL = ref.URL()
+			}
+		}
+		// Metadata is best-effort: a failed lookup must not stop a link that
+		// the playback parsers can still open.
+		if ok && s.api != nil {
+			info, err := s.api.Video(ref)
+			if err == nil {
+				track.Title = cleanTitle(info.Title)
+				track.ThumbnailURL = bilibiliapi.ImageURL(info.Pic)
+			}
+		}
+		return []source.TrackInfo{track}, nil
 	}
 
 	hits, err := s.searcher.Search(input, 1)
@@ -68,6 +85,7 @@ func (s *Source) Resolve(input string, selectedParser string) ([]source.TrackInf
 		{
 			URL:              hits[0].URL,
 			Title:            hits[0].Title,
+			ThumbnailURL:     hits[0].ThumbnailURL,
 			SourceName:       Name,
 			AvailableParsers: preferred,
 		},

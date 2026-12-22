@@ -44,10 +44,15 @@ func NowPlayingEmbed(track *parsers.Track) *adapter.Embed {
 		// Blank line: the only vertical spacing embed markdown offers.
 		desc += "\n\n" + chips
 	}
+	thumbnail := ""
+	if track != nil {
+		thumbnail = track.ThumbnailURL
+	}
 	return &adapter.Embed{
-		Title:       "▶️ Now Playing",
-		Description: desc,
-		Color:       EmbedColor,
+		Title:        "▶️ Now Playing",
+		Description:  desc,
+		Color:        EmbedColor,
+		ThumbnailURL: thumbnail,
 	}
 }
 
@@ -120,7 +125,9 @@ func TracksAddedEmbed(added int) *adapter.Embed {
 // track is playing, above the message that says what actually is.
 func SkippedEmbed(track *parsers.Track) *adapter.Embed {
 	desc := "🎶 Unknown track"
+	thumbnail := ""
 	if track != nil {
+		thumbnail = track.ThumbnailURL
 		switch {
 		case track.Title != "" && track.URL != "":
 			desc = fmt.Sprintf("🎶 [%s](%s)", track.Title, track.URL)
@@ -131,9 +138,10 @@ func SkippedEmbed(track *parsers.Track) *adapter.Embed {
 		}
 	}
 	return &adapter.Embed{
-		Title:       "⏭ Skipped",
-		Description: desc,
-		Color:       EmbedColor,
+		Title:        "⏭ Skipped",
+		Description:  desc,
+		Color:        EmbedColor,
+		ThumbnailURL: thumbnail,
 	}
 }
 

@@ -1,6 +1,6 @@
-// Package tracklist renders tracks as plain terminal lines -- the queue,
-// search results, history -- the way the bot's tracklist renders them as
-// Discord markdown.
+// Package tracklist renders tracks as plain terminal lines -- the queue and
+// search results -- the way the bot's tracklist renders them as Discord
+// markdown.
 package tracklist
 
 import (
@@ -53,16 +53,6 @@ func SearchLine(pos int, title, url, author string, d time.Duration) string {
 		line += " — " + a
 	}
 	return line
-}
-
-// TimelineLine renders one history row: its id, the track and when it played.
-func TimelineLine(id uint64, title, url string, playedAt time.Time) string {
-	return fmt.Sprintf("#%-5d %s  %s", id, label(title, url, 0), playedAt.Local().Format("2006-01-02 15:04"))
-}
-
-// CountsLine renders one row of the by-URL view.
-func CountsLine(id uint64, title, url string, count int) string {
-	return fmt.Sprintf("#%-5d %s  ×%d", id, label(title, url, 0), count)
 }
 
 // label is a track's title, or its URL when the title is not known yet, with

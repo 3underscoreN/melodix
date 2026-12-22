@@ -39,6 +39,9 @@ func Embed(e *adapter.Embed) discord.Embed {
 	if e.ImageURL != "" {
 		out.Image = &discord.EmbedResource{URL: e.ImageURL}
 	}
+	if e.ThumbnailURL != "" {
+		out.Thumbnail = &discord.EmbedResource{URL: e.ThumbnailURL}
+	}
 	for _, f := range e.Fields {
 		out.Fields = append(out.Fields, discord.EmbedField{
 			Name:   f.Name,

@@ -53,11 +53,12 @@ func (r *Searcher) Search(query string, limit int) ([]source.SearchResult, error
 			continue
 		}
 		out = append(out, source.SearchResult{
-			ID:       v.BVID,
-			URL:      VideoURL(v.BVID),
-			Title:    cleanTitle(v.Title),
-			Author:   v.Author,
-			Duration: parseClockDuration(v.Duration),
+			ID:           v.BVID,
+			URL:          VideoURL(v.BVID),
+			Title:        cleanTitle(v.Title),
+			ThumbnailURL: bilibiliapi.ImageURL(v.Pic),
+			Author:       v.Author,
+			Duration:     parseClockDuration(v.Duration),
 		})
 		if len(out) >= limit {
 			return out, nil

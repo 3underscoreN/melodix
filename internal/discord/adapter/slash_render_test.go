@@ -18,7 +18,7 @@ func (groupedCommand) SlashDefinition() *SlashCommand {
 		Name: "settings",
 		Options: []SlashOption{{
 			Name: "commands", Type: OptionSubCommandGroup,
-			Options: []SlashOption{{Name: "log", Type: OptionSubCommand, Description: "Review recently used commands"}},
+			Options: []SlashOption{{Name: "status", Type: OptionSubCommand, Description: "Show command status"}},
 		}},
 	}
 }
@@ -39,7 +39,7 @@ func TestSubcommandsAreListedForACommandBehindMiddleware(t *testing.T) {
 
 	got := FormatCommandWithSubcommands(wrapped)
 
-	if !strings.Contains(got, "`/settings commands log`") {
+	if !strings.Contains(got, "`/settings commands status`") {
 		t.Fatalf("help for a wrapped command lists no subcommands:\n%s", got)
 	}
 }

@@ -7,7 +7,7 @@ These pages describe the development source; each release bundles its own docs.
 
 - [Running Melodix](running.md): install on Windows, Linux or macOS; configure a
   Discord bot or start the terminal player; verify playback.
-- [Playback](playback.md): search, play playlists, manage the queue and replay history.
+- [Playback](playback.md): search, play playlists and manage the queue.
 - [Troubleshooting](troubleshooting.md): missing commands, silent playback,
   interrupted streams, storage locks and container settings.
 - [Docker](../docker/README.md): build and operate a container with persistent data.

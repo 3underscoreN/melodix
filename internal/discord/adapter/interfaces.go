@@ -160,14 +160,6 @@ type CommandSyncer interface {
 	SyncGuildCommands(guildID string) error
 }
 
-// AuditLog persists who ran what. It is not a logger: the log every package
-// writes diagnostics to is zerolog, carried separately as AppLog, and having
-// both called Logger is how a reader ends up looking for command history in
-// the wrong place.
-type AuditLog interface {
-	LogCommand(guildID, channelID, userID, username, commandName string) error
-}
-
 // SlashProvider is implemented by commands that expose a slash definition.
 type SlashProvider interface {
 	SlashDefinition() *SlashCommand
@@ -184,24 +176,6 @@ type MenuProvider interface {
 // components (buttons/selects) whose customID matches the command name.
 type ComponentInteractionHandler interface {
 	Component(*ComponentInteractionContext) error
-}
-
-// Unlogged is implemented by commands that must never reach the audit log.
-//
-// The log records who ran what and when, which is ordinarily the point. The
-// exception is a command whose worth depends on the caller staying unknown: a
-// row naming them undoes that from the other side, however careful the command
-// itself was, and an admin reading the log learns exactly what the command
-// promised to hide. Opting out is therefore part of what such a command
-// guarantees rather than a preference, which is why it is declared on the
-// command instead of configured somewhere else.
-//
-// This command layer is shared verbatim with server-domme, where `/confess`
-// relies on it. Keep the two in step rather than trimming this to whatever the
-// local command set happens to need — a capability present in one and absent
-// in the other turns every later edit to this package into a two-way merge.
-type Unlogged interface {
-	Unlogged()
 }
 
 // Meta is the read-side view of a command's classification, used by consumers

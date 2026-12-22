@@ -20,8 +20,7 @@ import (
 	"github.com/keshon/melodix/pkg/music/sink"
 )
 
-// scope is the terminal's one player, and the key its plays are recorded
-// under in playback history.
+// scope is the terminal's one player.
 const scope = "cli"
 
 func main() {
@@ -34,17 +33,16 @@ func main() {
 	log := applog.Setup("cli", cfg)
 	log.Info().Str("project", "Melodix").Msg("cli_starting")
 
-	// Storage keeps playback history and the cache index. The data directory
+	// Storage keeps server settings and the cache index. The data directory
 	// takes an exclusive lock, so when the bot already holds it the CLI plays
-	// on without history and with an in-memory cache index instead of refusing
-	// to start.
+	// on with an in-memory cache index instead of refusing to start.
 	store, err := storage.NewStorage(cfg.StoragePath, log)
 	switch {
 	case errors.Is(err, datastore.ErrLocked):
-		log.Warn().Str("dir", cfg.StoragePath).Msg("storage_locked_by_another_process_running_without_history")
+		log.Warn().Str("dir", cfg.StoragePath).Msg("storage_locked_by_another_process_running_without_store")
 		store = nil
 	case err != nil:
-		log.Warn().Err(err).Str("dir", cfg.StoragePath).Msg("storage_init_failed_running_without_history")
+		log.Warn().Err(err).Str("dir", cfg.StoragePath).Msg("storage_init_failed_running_without_store")
 		store = nil
 	default:
 		defer func() { _ = store.Close() }()
@@ -55,7 +53,7 @@ func main() {
 
 	provider := sink.NewSpeakerProviderWithLogger(log)
 	defer provider.Close()
-	svc := music.New(cfg, store, log, music.Hooks{
+	svc := music.New(cfg, log, music.Hooks{
 		NewSink:  func(string) sink.Provider { return provider },
 		Watch:    cli.StatusPrinter(os.Stdout),
 		OnFailed: cli.FailurePrinter(os.Stdout),

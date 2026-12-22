@@ -171,6 +171,7 @@ type VideoInfo struct {
 	AID      int64  `json:"aid"`
 	CID      int64  `json:"cid"`
 	Title    string `json:"title"`
+	Pic      string `json:"pic"`
 	Duration int64  `json:"duration"`
 	Owner    Owner  `json:"owner"`
 	Pages    []Page `json:"pages"`
@@ -182,6 +183,7 @@ type SearchVideo struct {
 	Title    string `json:"title"`
 	Author   string `json:"author"`
 	Duration string `json:"duration"`
+	Pic      string `json:"pic"`
 }
 
 // Video fetches metadata for the referenced video.
@@ -402,4 +404,19 @@ func signParams(params map[string]string, mixinKey string, now time.Time) url.Va
 	sum := md5.Sum([]byte(values.Encode() + mixinKey))
 	values.Set("w_rid", hex.EncodeToString(sum[:]))
 	return values
+}
+
+// ImageURL turns a Bilibili image value into a stable https URL.
+func ImageURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	switch {
+	case raw == "":
+		return ""
+	case strings.HasPrefix(raw, "//"):
+		return "https:" + raw
+	case strings.HasPrefix(raw, "http://"):
+		return "https://" + strings.TrimPrefix(raw, "http://")
+	default:
+		return raw
+	}
 }

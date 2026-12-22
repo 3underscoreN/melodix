@@ -56,8 +56,7 @@ type Config struct {
 	PlayerTransportSoftAttempts int `env:"PLAYER_TRANSPORT_SOFT_ATTEMPTS" envDefault:"1"`
 
 	// Track cache (opt-in): tees played Opus packets to disk so a later play of
-	// the same track — any guild, or /play <history id> — is instant and
-	// extraction-free.
+	// the same track in any guild is instant and extraction-free.
 	CacheEnabled bool `env:"CACHE_ENABLED" envDefault:"false"`
 	// CacheDir holds the cache blobs and is wiped on boot when CachePersistent is
 	// false.

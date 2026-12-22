@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/keshon/command"
-	"github.com/rs/zerolog"
 
 	"github.com/keshon/melodix/internal/discord/adapter"
 )
@@ -32,7 +31,7 @@ var slashRef = regexp.MustCompile("`/([a-z][a-z-]*(?: [a-z][a-z-]*)*)")
 // Only string literals are read. Comments may mention commands from other
 // projects, and do.
 func TestRepliesNameCommandsThatExist(t *testing.T) {
-	Register(nil, zerolog.Nop())
+	Register(nil)
 
 	valid := map[string]bool{}
 	for _, c := range command.DefaultRegistry.GetAll() {

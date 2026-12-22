@@ -30,7 +30,7 @@ func (e *echo) Run(c *Context, args []string) error {
 
 func run(t *testing.T, reg *Registry, input string) string {
 	t.Helper()
-	svc := music.New(&config.Config{}, nil, zerolog.Nop(), music.Hooks{})
+	svc := music.New(&config.Config{}, zerolog.Nop(), music.Hooks{})
 	var out strings.Builder
 	if err := Run(reg, svc, "cli", strings.NewReader(input), &out); err != nil {
 		t.Fatalf("Run: %v", err)

@@ -67,7 +67,7 @@ func main() {
 	bot := discord.NewBot(cfg, store, log)
 	bot.SetRecovery(recovery)
 
-	catalog.Register(bot, log)
+	catalog.Register(bot)
 
 	var wg sync.WaitGroup
 	wg.Add(1)

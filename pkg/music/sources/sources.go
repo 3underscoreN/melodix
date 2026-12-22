@@ -4,8 +4,8 @@ package sources
 
 import "time"
 
-// Source name identifiers, used for source selection and persisted in playback
-// history.
+// Source name identifiers, used for source selection and shown as slash-command
+// choices.
 const (
 	Auto       = "auto"
 	YouTube    = "youtube"
@@ -20,6 +20,7 @@ const (
 type TrackInfo struct {
 	URL              string
 	Title            string
+	ThumbnailURL     string
 	SourceName       string
 	AvailableParsers []string
 }
@@ -35,8 +36,9 @@ type SearchResult struct {
 	// URL is the canonical page for the track, used for display links.
 	URL string
 
-	Title  string
-	Author string
+	Title        string
+	ThumbnailURL string
+	Author       string
 	// Duration is zero when the source reports none, which is what a live
 	// stream looks like.
 	Duration time.Duration

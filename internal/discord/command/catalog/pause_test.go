@@ -61,7 +61,7 @@ func (pauseAudio) Open(parsers.Track, float64) (parsers.Opened, error) {
 func TestPauseAndResumeRequireThePlaybackChannel(t *testing.T) {
 	previous := stream.SetRegistry(map[string]parsers.Streamer{"test": pauseAudio{}})
 	t.Cleanup(func() { stream.SetRegistry(previous) })
-	svc := music.New(&config.Config{}, nil, zerolog.Nop(), music.Hooks{
+	svc := music.New(&config.Config{}, zerolog.Nop(), music.Hooks{
 		NewSink: func(string) sink.Provider { return pauseOutput{} },
 	})
 	t.Cleanup(svc.StopAll)

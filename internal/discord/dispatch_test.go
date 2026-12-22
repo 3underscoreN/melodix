@@ -13,7 +13,6 @@ import (
 
 	"github.com/keshon/melodix/internal/config"
 	"github.com/keshon/melodix/internal/discord/adapter"
-	"github.com/keshon/melodix/internal/discord/middleware"
 	"github.com/keshon/melodix/internal/discord/queue"
 )
 
@@ -307,29 +306,30 @@ func (b buttonCommand) Component(*adapter.ComponentInteractionContext) error {
 	return nil
 }
 
-type countingAudit struct{ rows int }
-
-func (a *countingAudit) LogCommand(_, _, _, _, _ string) error { a.rows++; return nil }
-
 // A click runs through the middleware the command was registered with. It
-// used to be handed straight to the component handler, so no click was ever
-// audited and a disabled group's buttons went on working.
+// used to be handed straight to the component handler, so a disabled group's
+// buttons went on working.
 func TestAComponentRunsThroughItsCommandsMiddleware(t *testing.T) {
 	clicks := 0
-	audit := &countingAudit{}
-	registered := command.Apply(&adapter.Adapter{Cmd: buttonCommand{clicks: &clicks}},
-		middleware.WithGuildOnly(), middleware.WithCommandLogger(zerolog.Nop()))
+	middlewareRan := false
+	marker := func(next command.Command) command.Command {
+		return command.Wrap(next, func(ctx context.Context, inv *command.Invocation) error {
+			middlewareRan = true
+			return next.Run(ctx, inv)
+		})
+	}
+	registered := command.Apply(&adapter.Adapter{Cmd: buttonCommand{clicks: &clicks}}, marker)
 
 	err := runComponent(context.Background(), registered, &adapter.ComponentInteractionContext{
-		Invoker: inGuild("g1"), ComponentID: "fake:1", Audit: audit, AppLog: zerolog.Nop(),
+		Invoker: inGuild("g1"), ComponentID: "fake:1", AppLog: zerolog.Nop(),
 	})
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
+	if !middlewareRan {
+		t.Fatal("component handler ran outside the middleware chain")
+	}
 	if clicks != 1 {
 		t.Fatalf("handler ran %d times, want 1", clicks)
-	}
-	if audit.rows != 1 {
-		t.Fatalf("audited %d rows for one click, want 1", audit.rows)
 	}
 }

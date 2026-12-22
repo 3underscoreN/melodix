@@ -2,10 +2,8 @@ package music
 
 import (
 	"sync"
-	"time"
 
 	"github.com/keshon/melodix/internal/config"
-	"github.com/keshon/melodix/internal/storage"
 	"github.com/keshon/melodix/pkg/music/parsers"
 	"github.com/keshon/melodix/pkg/music/player"
 	"github.com/keshon/melodix/pkg/music/resolve"
@@ -39,7 +37,6 @@ type Hooks struct {
 // business and Discord's announcement has to be ordered around it.
 type Service struct {
 	cfg   *config.Config
-	store *storage.Storage
 	log   zerolog.Logger
 	hooks Hooks
 
@@ -53,12 +50,10 @@ type Service struct {
 	bilibili   *bilibili.Searcher
 }
 
-// New creates a service. store may be nil, in which case nothing is recorded
-// to playback history.
-func New(cfg *config.Config, store *storage.Storage, log zerolog.Logger, hooks Hooks) *Service {
+// New creates a service.
+func New(cfg *config.Config, log zerolog.Logger, hooks Hooks) *Service {
 	return &Service{
 		cfg:      cfg,
-		store:    store,
 		log:      log,
 		hooks:    hooks,
 		players:  make(map[string]*player.Player),
@@ -95,9 +90,6 @@ func (s *Service) Player(scope string) *player.Player {
 		OnPlaybackFailed:      s.hooks.OnFailed,
 	})
 	p.SetGuildID(scope)
-	if s.store != nil {
-		p.SetRecorder(recorder{store: s.store, log: s.log})
-	}
 	s.players[scope] = p
 	if s.hooks.Watch != nil {
 		go s.hooks.Watch(scope, p)
@@ -145,17 +137,5 @@ func (s *Service) InvalidateSinks() {
 		if p != nil {
 			p.InvalidateSink()
 		}
-	}
-}
-
-// recorder appends every started track to the scope's playback history.
-type recorder struct {
-	store *storage.Storage
-	log   zerolog.Logger
-}
-
-func (r recorder) Record(scope string, playedAt time.Time, track parsers.Track) {
-	if _, err := r.store.AppendMusicPlayback(scope, track, playedAt); err != nil {
-		r.log.Warn().Str("guild_id", scope).Err(err).Msg("playback_history_append_failed")
 	}
 }

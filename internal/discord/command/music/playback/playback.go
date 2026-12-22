@@ -106,14 +106,6 @@ func StartAndRender(bot discord.VoiceAPI, ctx adapter.Interaction, log zerolog.L
 func AddError(ctx adapter.Interaction, err error) {
 	embed := &adapter.Embed{Title: "🎵 Error", Description: fmt.Sprintf("%v", err)}
 	switch {
-	case errors.Is(err, music.ErrHistoryUnavailable):
-		embed.Description = "Music history storage is not available."
-	case errors.Is(err, music.ErrUnknownHistoryID):
-		embed.Title = "🎵 History"
-		embed.Description = "Unknown history id. It may have been removed when the list was trimmed, or the id is wrong."
-	case errors.Is(err, music.ErrHistoryLoad):
-		embed.Title = "🎵 History"
-		embed.Description = "Could not load history entry: " + cause(err, music.ErrHistoryLoad)
 	case errors.Is(err, music.ErrResolve):
 		embed.Description = "Failed to resolve track: " + cause(err, music.ErrResolve)
 	case errors.Is(err, music.ErrQueue):

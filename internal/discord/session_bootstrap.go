@@ -35,7 +35,7 @@ func NewBot(cfg *config.Config, storage *storage.Storage, log zerolog.Logger) *B
 	// voice service reaches the live one through sessionAPI, and each guild's
 	// audio path through newSinkProvider.
 	b.voice = voice.NewVoiceService(b.sessionAPI, log)
-	b.music = music.New(cfg, storage, log, music.Hooks{
+	b.music = music.New(cfg, log, music.Hooks{
 		NewSink:  b.newSinkProvider,
 		Watch:    b.voice.WatchPlayerStatus,
 		OnFailed: b.voice.NotifyPlaybackFailed,

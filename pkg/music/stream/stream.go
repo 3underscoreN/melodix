@@ -18,7 +18,7 @@ import (
 )
 
 // registryEntries maps parser keys (the sources.Parser* constants; the strings
-// are persisted in playback history, so keys are frozen identifiers) to
+// are shown as slash-command choices, so keys are frozen identifiers) to
 // streamers. The kkdai/ytdlp link-vs-pipe modes are carried on the streamer
 // instance. To add a parser, add one entry here.
 var registryEntries = map[string]parsers.Streamer{

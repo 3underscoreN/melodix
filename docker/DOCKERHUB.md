@@ -1,7 +1,7 @@
 # Melodix
 
-A self-hosted Discord music bot for YouTube, SoundCloud and internet radio,
-with queues, playlists and playback history. The image includes FFmpeg,
+A self-hosted Discord music bot for YouTube, SoundCloud, Bilibili and internet
+radio, with queues and playlists. The image includes FFmpeg,
 yt-dlp and Node.js.
 
 [Source code](https://github.com/keshon/melodix) ·

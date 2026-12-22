@@ -43,10 +43,6 @@ type CommandContext interface {
 	// channel every time somebody trips over it.
 	CanReplyPrivately() bool
 
-	// AuditLog persists who ran what, or nil where an invocation is
-	// deliberately not audited.
-	AuditLog() AuditLog
-
 	// Store is the guild datastore, or nil for contexts built without one.
 	// Named Store rather than Storage because the context types carry a field
 	// by that name already.
@@ -66,8 +62,7 @@ func ContextFromInvocation(inv *command.Invocation) CommandContext {
 }
 
 // unknownUser is what an invocation with no identifiable caller reports. It is
-// deliberately not an error: the audit log would rather record that something
-// ran than drop the row.
+// deliberately not an error.
 const (
 	// UnknownUserID is reported when an invocation carries no identifiable
 	// caller. Exported so a caller can tell "no permissions" from "no idea who
@@ -109,7 +104,6 @@ func (c *SlashInteractionContext) GuildID() string         { return c.Invoker.Gu
 func (c *SlashInteractionContext) ChannelID() string       { return c.Invoker.ChannelID }
 func (c *SlashInteractionContext) UserID() string          { return c.Invoker.UserID }
 func (c *SlashInteractionContext) Username() string        { return c.Invoker.Username }
-func (c *SlashInteractionContext) AuditLog() AuditLog      { return c.Audit }
 func (c *SlashInteractionContext) Store() *storage.Storage { return c.Storage }
 func (c *SlashInteractionContext) MemberPermissions() (int64, error) {
 	return memberPermissions(c.API, c.Invoker)
@@ -125,7 +119,6 @@ func (c *ComponentInteractionContext) GuildID() string         { return c.Invoke
 func (c *ComponentInteractionContext) ChannelID() string       { return c.Invoker.ChannelID }
 func (c *ComponentInteractionContext) UserID() string          { return c.Invoker.UserID }
 func (c *ComponentInteractionContext) Username() string        { return c.Invoker.Username }
-func (c *ComponentInteractionContext) AuditLog() AuditLog      { return c.Audit }
 func (c *ComponentInteractionContext) Store() *storage.Storage { return c.Storage }
 func (c *ComponentInteractionContext) MemberPermissions() (int64, error) {
 	return memberPermissions(c.API, c.Invoker)

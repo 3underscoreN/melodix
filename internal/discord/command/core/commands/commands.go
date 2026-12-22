@@ -7,24 +7,11 @@ import (
 	"github.com/keshon/melodix/internal/discord/adapter"
 )
 
-const (
-	discordMaxMessageLength = 2000
-	codeLeftBlockWrapper    = "```md"
-	codeRightBlockWrapper   = "```"
-)
-
-var maxContentLength = discordMaxMessageLength - len(codeLeftBlockWrapper) - len(codeRightBlockWrapper)
-
 // CommandsSubcommandOptions returns slash options for command management.
 func CommandsSubcommandOptions() []adapter.SlashOption {
 	groupChoices := groupOptionChoices()
 
 	return []adapter.SlashOption{
-		{
-			Type:        adapter.OptionSubCommand,
-			Name:        "log",
-			Description: "Review recently used commands",
-		},
 		{
 			Type:        adapter.OptionSubCommand,
 			Name:        "status",

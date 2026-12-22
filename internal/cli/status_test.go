@@ -41,7 +41,7 @@ func (w *lockedWriter) String() string {
 // anything was playing, so an idle CLI used to sign off with "Playback
 // finished" for music it never played.
 func TestStatusPrinterAnnouncesOnlyAFinishItSawStart(t *testing.T) {
-	svc := music.New(&config.Config{}, nil, zerolog.Nop(), music.Hooks{
+	svc := music.New(&config.Config{}, zerolog.Nop(), music.Hooks{
 		NewSink: func(string) sink.Provider { return noSink{} },
 	})
 	p := svc.Player("cli")

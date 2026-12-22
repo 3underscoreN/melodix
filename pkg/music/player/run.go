@@ -21,9 +21,8 @@ const (
 
 // run is one track's playback, from the moment it starts opening to its
 // teardown. Everything that is reset per track -- the stop and done channels,
-// the track, whether it is playing, what the UI was told, whether history has
-// a row -- lives here rather than on the Player, so a run can only ever change
-// its own.
+// the track, whether it is playing, what the UI was told -- lives here rather
+// than on the Player, so a run can only ever change its own.
 //
 // A generation counter used to approximate this: a goroutine scheduled late
 // held a number and compared it with the player's before writing fields that
@@ -48,8 +47,6 @@ type run struct {
 	// updated to whatever actually plays as each confirmation arrives. The two
 	// diverge when a parser opens, is announced, then dies on its first read.
 	announced string
-	// recorded is true once a history row exists for this run's track.
-	recorded bool
 }
 
 func newRun(track parsers.Track) *run {

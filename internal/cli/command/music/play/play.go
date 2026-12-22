@@ -1,4 +1,4 @@
-// Package play is the CLI's play: link, search query or history id(s).
+// Package play is the CLI's play: link or search query.
 package play
 
 import (
@@ -17,7 +17,7 @@ func (Command) Aliases() []string   { return []string{"p"} }
 func (Command) Description() string { return "Play a music track" }
 func (Command) Category() string    { return "🎵 Music" }
 func (Command) Usage() string {
-	return "<link|query|history ids> [source=youtube|soundcloud|bilibili|radio] [parser=…]"
+	return "<link|query> [source=youtube|soundcloud|bilibili|radio] [parser=…]"
 }
 
 func (Command) Run(c *cli.Context, args []string) error {

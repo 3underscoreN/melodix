@@ -65,8 +65,6 @@ func (c *Command) Run(context *adapter.SlashInteractionContext) error {
 
 func runCommandsSettings(ctx *adapter.SlashInteractionContext, st storage.Storage, syncer adapter.CommandSyncer, sub adapter.SlashArgument) error {
 	switch sub.Name {
-	case "log":
-		return commands.RunCmdLog(ctx, st)
 	case "status":
 		return commands.RunCmdStatus(ctx, st)
 	case "enable":

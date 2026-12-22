@@ -28,3 +28,25 @@ func TestLiveSearch(t *testing.T) {
 		t.Logf("%d. %s | %s | %s | %v", i+1, h.ID, h.Title, h.Author, h.Duration)
 	}
 }
+
+func TestLiveResolveShortLink(t *testing.T) {
+	if os.Getenv("MELODIX_LIVE_TESTS") == "" {
+		t.Skip("set MELODIX_LIVE_TESTS=1 to hit real Bilibili")
+	}
+
+	tracks, err := New().Resolve("https://b23.tv/4EF5qKM", "")
+	if err != nil {
+		t.Fatalf("Resolve short link: %v", err)
+	}
+	if len(tracks) != 1 {
+		t.Fatalf("tracks = %d, want 1", len(tracks))
+	}
+	track := tracks[0]
+	if !strings.HasPrefix(track.URL, "https://www.bilibili.com/video/BV") {
+		t.Fatalf("url = %q, want a canonical video URL", track.URL)
+	}
+	if track.Title == "" || track.ThumbnailURL == "" {
+		t.Fatalf("missing metadata: %+v", track)
+	}
+	t.Logf("short link resolved to %s: %q", track.URL, track.Title)
+}

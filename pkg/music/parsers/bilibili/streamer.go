@@ -56,6 +56,7 @@ func (s *Streamer) Open(track parsers.Track, seekSec float64) (parsers.Opened, e
 
 	opened.Title = info.Title
 	opened.Artist = info.Owner.Name
+	opened.ThumbnailURL = bilibiliapi.ImageURL(info.Pic)
 	opened.Duration = time.Duration(page.Duration) * time.Second
 	if opened.Duration == 0 {
 		opened.Duration = time.Duration(info.Duration) * time.Second

@@ -251,7 +251,8 @@ func TestButtonsKeepTheirCustomID(t *testing.T) {
 // field the last one's value.
 func TestEmbedFieldsKeepTheirOwnInlineFlag(t *testing.T) {
 	e := Embed(&adapter.Embed{
-		Title: "t", Description: "d", Footer: "f", ImageURL: "http://x/y.png",
+		Title: "t", Description: "d", Footer: "f",
+		ImageURL: "http://x/y.png", ThumbnailURL: "https://x/thumb.png",
 		Fields: []adapter.EmbedField{
 			{Name: "a", Value: "1", Inline: true},
 			{Name: "b", Value: "2", Inline: false},
@@ -273,6 +274,9 @@ func TestEmbedFieldsKeepTheirOwnInlineFlag(t *testing.T) {
 	}
 	if e.Image == nil || e.Image.URL != "http://x/y.png" {
 		t.Errorf("image = %+v", e.Image)
+	}
+	if e.Thumbnail == nil || e.Thumbnail.URL != "https://x/thumb.png" {
+		t.Errorf("thumbnail = %+v", e.Thumbnail)
 	}
 }
 

@@ -6,7 +6,6 @@ import (
 	"github.com/keshon/melodix/internal/cli"
 	"github.com/keshon/melodix/internal/cli/command/core/about"
 	"github.com/keshon/melodix/internal/cli/command/core/help"
-	"github.com/keshon/melodix/internal/cli/command/music/history"
 	"github.com/keshon/melodix/internal/cli/command/music/next"
 	"github.com/keshon/melodix/internal/cli/command/music/pause"
 	"github.com/keshon/melodix/internal/cli/command/music/play"
@@ -27,5 +26,4 @@ func Register(reg *cli.Registry) {
 	reg.Register(pause.Command{})
 	reg.Register(resume.Command{})
 	reg.Register(stop.Command{})
-	reg.Register(history.Command{})
 }

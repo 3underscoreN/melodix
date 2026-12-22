@@ -28,8 +28,8 @@ func WithGroupAccessCheck() command.Middleware {
 			}
 
 			// Slash commands and component clicks alike: a click carries on
-			// down the chain to the rest of the middleware and the audit log,
-			// and the Adapter at the bottom hands it to the component handler.
+			// down the chain to the rest of the middleware, and the Adapter at
+			// the bottom hands it to the component handler.
 			if disabledGroup(c, cc.GuildID(), cc.Store(), respond) {
 				return nil
 			}

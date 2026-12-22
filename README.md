@@ -37,10 +37,10 @@ machine. You control when it runs and when it gets updated.
 
 ## See it work
 
-| Pick the right hit | Queue a whole playlist | Replay from history |
-|:---:|:---:|:---:|
-| [![Discord: /search returns five results with uploader and duration, picked with a numbered button](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-search.gif)](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-search.gif) | [![Discord: /play with a YouTube playlist link queues 70 tracks](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-play-youtube-playlist.gif)](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-play-youtube-playlist.gif) | [![Discord: /history lists past tracks by id, then /play 45 16 15 replays them](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-history-multiple-play.gif)](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-history-multiple-play.gif) |
-| `/search` lists five results with uploader and length; one button press queues the one you meant. | One link, 70 tracks queued behind the first. | `/history` gives every track an id, so `/play 45 16 15` queues three of them straight back. |
+| Pick the right hit | Queue a whole playlist |
+|:---:|:---:|
+| [![Discord: /search returns five results with uploader and duration, picked with a numbered button](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-search.gif)](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-search.gif) | [![Discord: /play with a YouTube playlist link queues 70 tracks](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-play-youtube-playlist.gif)](https://raw.githubusercontent.com/keshon/melodix/main/assets/demo-play-youtube-playlist.gif) |
+| `/search` lists five results with uploader and length; one button press queues the one you meant. | One link, 70 tracks queued behind the first. |
 
 Click any of them to play full size.
 
@@ -123,7 +123,6 @@ Use `/help` in Discord or `help` in the terminal for the current command list.
 
 #### Music
 
-- **/history** — Show recently played tracks (replay by id with /play)
 - **/next** — Skip to the next track
 - **/pause** — Pause the current track
 - **/play** — Play a music track
@@ -134,26 +133,21 @@ Use `/help` in Discord or `help` in the terminal for the current command list.
 
 #### Settings
 
-- **/maintenance** — Bot maintenance commands
-  - **/maintenance ping** — Check bot latency
-  - **/maintenance export-data** — Export the current server database as JSON
-  - **/maintenance status** — Retrieve statistics about the guild
 - **/settings** — Server settings
-  - **/settings commands log** — Review recently used commands
   - **/settings commands status** — Show enabled and disabled command groups
   - **/settings commands enable** — Enable a command group
   - **/settings commands disable** — Disable a command group
 
 <!-- /generated -->
 
-`/play` accepts links, search queries and playback-history IDs. For playlists,
-search results and queue examples, use the [playback guide](docs/playback.md).
+`/play` accepts links and search queries. For playlists, search results and
+queue examples, use the [playback guide](docs/playback.md).
 
 ### Terminal
 
 `melodix-cli` mirrors the bot's music commands. Search lists numbered results
-and asks which one to queue. Playback history works too, except while the bot
-is running on the same data directory.
+and asks which one to queue, and it shares source selection and queue controls
+with the bot.
 
 <!-- generated -->
 
@@ -164,10 +158,9 @@ is running on the same data directory.
 
 #### Music
 
-- **`history [timeline|counts] [page]`** — Show recently played tracks (replay by id with play)
 - **`next`** — Skip to the next track (also `n`, `skip`)
 - **`pause`** — Pause the current track
-- **`play <link|query|history ids> [source=youtube|soundcloud|bilibili|radio] [parser=…]`** — Play a music track (also `p`)
+- **`play <link|query> [source=youtube|soundcloud|bilibili|radio] [parser=…]`** — Play a music track (also `p`)
 - **`queue`** — Show what is playing and what is queued next
 - **`resume`** — Resume the current track
 - **`search <query> [source=youtube|soundcloud|bilibili]`** — Search and pick a track to play
@@ -194,7 +187,7 @@ check that enforces it or says plainly that nothing does.
 | Guide | Contents |
 |---|---|
 | [Documentation index](docs/README.md) | Choose a task or contributor reference |
-| [Playback](docs/playback.md) | Search, playlists, queue and history |
+| [Playback](docs/playback.md) | Search, playlists and queue |
 | [Troubleshooting](docs/troubleshooting.md) | Diagnose connection, audio and storage failures |
 | [Running](docs/running.md) | Setup, configuration, first-run checks and persistent data |
 | [Docker](docker/README.md) | Container build, environment forwarding and mounted data |

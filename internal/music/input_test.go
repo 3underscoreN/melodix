@@ -14,24 +14,14 @@ func TestParseInput(t *testing.T) {
 		wantErr error
 	}{
 		{
-			name: "single history id",
-			in:   "42",
-			want: Input{Kind: InputHistoryIDs, HistoryIDs: []uint64{42}},
-		},
-		{
-			name: "multi history ids",
-			in:   "7 8 9",
-			want: Input{Kind: InputHistoryIDs, HistoryIDs: []uint64{7, 8, 9}},
-		},
-		{
-			name: "multi history ids semicolon",
-			in:   "7;8,9",
-			want: Input{Kind: InputHistoryIDs, HistoryIDs: []uint64{7, 8, 9}},
-		},
-		{
-			name: "title with words not all numeric",
+			name: "title with words",
 			in:   "3 doors down",
 			want: Input{Kind: InputQuery, Query: "3 doors down"},
+		},
+		{
+			name: "numeric query",
+			in:   "42",
+			want: Input{Kind: InputQuery, Query: "42"},
 		},
 		{
 			name: "two urls",
@@ -39,14 +29,28 @@ func TestParseInput(t *testing.T) {
 			want: Input{Kind: InputURLs, URLs: []string{"https://a.com/foo", "https://b.com/bar"}},
 		},
 		{
-			name: "one url and text is query",
+			name: "one url inside text",
 			in:   "check this https://a.com",
-			want: Input{Kind: InputQuery, Query: "check this https://a.com"},
+			want: Input{Kind: InputURLs, URLs: []string{"https://a.com"}},
+		},
+		{
+			name: "bilibili share text",
+			in: "【i石乐tv….】 https://www.bilibili.com/video/BV1RDsA6wEE6/" +
+				"?share_source=copy_web&vd_source=0e26c629c3583423249d0867bf098cb5",
+			want: Input{Kind: InputURLs, URLs: []string{
+				"https://www.bilibili.com/video/BV1RDsA6wEE6/" +
+					"?share_source=copy_web&vd_source=0e26c629c3583423249d0867bf098cb5",
+			}},
+		},
+		{
+			name: "b23 link with trailing punctuation",
+			in:   "【title】 https://b23.tv/4EF5qKM。",
+			want: Input{Kind: InputURLs, URLs: []string{"https://b23.tv/4EF5qKM"}},
 		},
 		{
 			name: "single url only",
 			in:   "https://youtu.be/abc",
-			want: Input{Kind: InputQuery, Query: "https://youtu.be/abc"},
+			want: Input{Kind: InputURLs, URLs: []string{"https://youtu.be/abc"}},
 		},
 		{
 			name:    "empty",
@@ -55,7 +59,6 @@ func TestParseInput(t *testing.T) {
 		},
 	}
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			got, err := ParseInput(tc.in)
@@ -70,14 +73,6 @@ func TestParseInput(t *testing.T) {
 			}
 			if got.Kind != tc.want.Kind {
 				t.Errorf("Kind: got %v want %v", got.Kind, tc.want.Kind)
-			}
-			if len(got.HistoryIDs) != len(tc.want.HistoryIDs) {
-				t.Fatalf("HistoryIDs len: got %v want %v", got.HistoryIDs, tc.want.HistoryIDs)
-			}
-			for i := range tc.want.HistoryIDs {
-				if got.HistoryIDs[i] != tc.want.HistoryIDs[i] {
-					t.Errorf("HistoryIDs[%d]: got %d want %d", i, got.HistoryIDs[i], tc.want.HistoryIDs[i])
-				}
 			}
 			if len(got.URLs) != len(tc.want.URLs) {
 				t.Fatalf("URLs: got %v want %v", got.URLs, tc.want.URLs)
@@ -94,16 +89,16 @@ func TestParseInput(t *testing.T) {
 	}
 }
 
-func TestParseInputTooManyIDs(t *testing.T) {
+func TestParseInputTooManyURLs(t *testing.T) {
 	t.Parallel()
-	var ids string
+	var urls string
 	for i := 0; i < maxBatchItems+1; i++ {
 		if i > 0 {
-			ids += " "
+			urls += " "
 		}
-		ids += "1"
+		urls += "https://example.com/item"
 	}
-	_, err := ParseInput(ids)
+	_, err := ParseInput(urls)
 	if !errors.Is(err, ErrTooManyItems) {
 		t.Fatalf("want ErrTooManyItems, got %v", err)
 	}

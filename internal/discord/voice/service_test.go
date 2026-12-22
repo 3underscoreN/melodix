@@ -153,7 +153,7 @@ func newTestService(t *testing.T) (*Service, *recordingAPI, *player.Player) {
 
 	api := &recordingAPI{}
 	s := NewVoiceService(func() adapter.BotAPI { return api }, zerolog.Nop())
-	m := music.New(&config.Config{}, nil, zerolog.Nop(), music.Hooks{
+	m := music.New(&config.Config{}, zerolog.Nop(), music.Hooks{
 		NewSink:  func(string) sink.Provider { return heldProvider{} },
 		Watch:    s.WatchPlayerStatus,
 		OnFailed: s.NotifyPlaybackFailed,

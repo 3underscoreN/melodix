@@ -9,7 +9,6 @@ import (
 	"github.com/keshon/command"
 
 	"github.com/keshon/melodix/internal/discord/adapter"
-	"github.com/keshon/melodix/internal/discord/audit"
 	"github.com/keshon/melodix/internal/discord/reply"
 	"github.com/keshon/melodix/internal/discord/slashsync"
 )
@@ -18,8 +17,7 @@ import (
 // downstream has to hold the event to ask again.
 //
 // A guild interaction carries Member, a direct message carries User, and
-// neither is guaranteed. Getting the order wrong means the audit log names the
-// wrong person, or nobody.
+// neither is guaranteed.
 func interactionInvoker(i discord.Interaction) adapter.Invoker {
 	who := adapter.Invoker{
 		UserID:   adapter.UnknownUserID,
@@ -104,7 +102,6 @@ func (b *Bot) onGuildJoin(e *events.GuildJoin, syncer *slashsync.Syncer) {
 func (b *Bot) onApplicationCommand(
 	e *events.ApplicationCommandInteractionCreate,
 	syncer *slashsync.Syncer,
-	recorder *audit.Recorder,
 ) {
 	name := e.Data.CommandName()
 	c := command.DefaultRegistry.Get(name)
@@ -128,7 +125,7 @@ func (b *Bot) onApplicationCommand(
 	inv := &command.Invocation{Data: &adapter.SlashInteractionContext{
 		Invoker: who, Responder: responder, API: api,
 		Arguments: reply.SlashArguments(data),
-		Storage:   b.storage, Config: b.cfg, Audit: recorder, AppLog: b.log,
+		Storage:   b.storage, Config: b.cfg, AppLog: b.log,
 		Syncer: syncer,
 	}}
 
@@ -138,7 +135,7 @@ func (b *Bot) onApplicationCommand(
 }
 
 // onComponentInteraction dispatches a click on a message component.
-func (b *Bot) onComponentInteraction(e *events.ComponentInteractionCreate, recorder *audit.Recorder) {
+func (b *Bot) onComponentInteraction(e *events.ComponentInteractionCreate) {
 	customID := e.Data.CustomID()
 	b.log.Debug().Str("custom_id", customID).Msg("component_interaction")
 
@@ -166,7 +163,7 @@ func (b *Bot) onComponentInteraction(e *events.ComponentInteractionCreate, recor
 		Responder:   responder,
 		API:         reply.NewSessionAPI(e.Client()),
 		ComponentID: customID,
-		Storage:     b.storage, Config: b.cfg, Audit: recorder, AppLog: b.log,
+		Storage:     b.storage, Config: b.cfg, AppLog: b.log,
 	}
 
 	b.dispatchInteraction(who, responder, "component", matched.Name(), func(cmdCtx context.Context) error {
@@ -178,11 +175,10 @@ func (b *Bot) onComponentInteraction(e *events.ComponentInteractionCreate, recor
 // all, exactly as a slash invocation of that command would run.
 //
 // It used to call the component handler directly. That skipped every
-// middleware the command was registered with: no click was audited, and a
-// command group an admin had disabled went on answering its buttons -- a
-// /search chooser posted before music was switched off still started
-// playback. The group check even had a branch for components, which nothing
-// could reach.
+// middleware the command was registered with: a command group an admin had
+// disabled went on answering its buttons -- a /search chooser posted before
+// music was switched off still started playback. The group check even had a
+// branch for components, which nothing could reach.
 func runComponent(ctx context.Context, matched command.Command, cc *adapter.ComponentInteractionContext) error {
 	return matched.Run(ctx, &command.Invocation{Data: cc})
 }

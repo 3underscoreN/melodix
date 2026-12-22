@@ -95,9 +95,9 @@ does I/O passes this and is still wrong.
 
 ## 5. A run changes only its own state
 
-A playback run is a `*run`: its stop and done channels, its track, its phase,
-the parser the UI was told about and whether history has a row. The player
-holds the latest one as `p.run`. The playback goroutine, the confirmation
+A playback run is a `*run`: its stop and done channels, its track, its phase
+and the parser the UI was told about. The player holds the latest one as
+`p.run`. The playback goroutine, the confirmation
 callback and the queue-end teardown are each handed their run, and whether it
 is still in charge is `p.run == r`.
 
@@ -261,13 +261,13 @@ middleware chain, like a slash invocation does. The `Adapter` at the bottom of
 the chain hands it to the component handler.
 
 **Because** clicks used to go straight to the handler. Nothing a command was
-registered with applied to its buttons: no click was audited, and disabling a
-command group left its choosers working. The group check had a branch for
-components that nothing could reach.
+registered with applied to its buttons: disabling a command group left its
+choosers working. The group check had a branch for components that nothing
+could reach.
 
 **Enforced by** tested: `discord.TestAComponentRunsThroughItsCommandsMiddleware`
-drives the dispatcher; `middleware.TestAClickIsAudited` and
-`TestAClickInADisabledGroupIsRefused` drive the production chain.
+drives the dispatcher; `middleware.TestAClickInADisabledGroupIsRefused` drives
+the production chain.
 
 
 ## Not enforced

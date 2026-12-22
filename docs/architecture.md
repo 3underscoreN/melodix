@@ -33,7 +33,7 @@ flowchart TB
     DiscordBot["internal/discord"]
     CLI["internal/cli"]
   end
-  Music["internal/music<br/>(players per scope, Add, Search, History)"]
+  Music["internal/music<br/>(players per scope, Add, Search)"]
   subgraph Engine["pkg/music (Discord-agnostic)"]
     Resolver["resolve.Resolver<br/>(input → TrackInfo)"]
     Player["player.Player<br/>(queue + playback loop)"]
@@ -94,11 +94,12 @@ These terms name separate stages of the playback system.
 |---|---|
 | `pkg/music/player` | `Player`: FIFO queue, playback goroutine, transport recovery, status channel |
 | `pkg/music/resolve` | `Resolver`: input → `[]TrackInfo`; source detection and precedence |
-| `pkg/music/sources` | `Source` interface (+ optional `Searcher`) and `youtube`, `soundcloud`, `radio` implementations; YouTube also expands playlists and mixes |
+| `pkg/music/sources` | `Source` interface (+ optional `Searcher`) and `youtube`, `soundcloud`, `bilibili`, `radio` implementations; YouTube also expands playlists and mixes |
 | `pkg/music/innertube` | The YouTube InnerTube client identity — constants and the request context — shared by the `ytnative` parser and the `youtube` source so the client version has one place to be bumped |
-| `pkg/music/parsers` | `Streamer` interface + `ytnative`, `scnative`, `kkdai`, `ytdlp`, `ffmpeg` implementations |
+| `pkg/music/parsers` | `Streamer` interface + `ytnative`, `scnative`, `bilibili`, `kkdai`, `ytdlp`, `ffmpeg` implementations |
 | `pkg/music/opus` | The engine's currency: `Reader` (20ms Opus packets), a zero-dep WebM demuxer (passthrough), encode/decode adapters over `godeps/opus`, and a read-ahead `BufferedReader` (anti-skip); 48 kHz / stereo / 960-sample constants |
 | `pkg/music/soundcloudapi` | Minimal SoundCloud api-v2 client (rotating client_id, resolve, stream URLs, search) shared by `scnative` and the soundcloud source |
+| `pkg/music/bilibiliapi` | Minimal Bilibili web API client (guest cookie, WBI signing, video metadata, DASH audio URLs, search) shared by the native parser and the Bilibili source |
 | `pkg/music/stream` | Parser registry + `RecoveryStream` (packet-level recovery, live-stream reconnect; optional cache-first read and write-through tee, with the read-ahead buffer wrapped around it) |
 | `pkg/music/cache` | Optional global, content-keyed track cache: tees played Opus packets to disk blobs and serves them on later plays (any guild); LRU size cap, persistent by default |
 | `pkg/music/sink` | `AudioSink`/`Provider` interfaces + speaker implementation |
@@ -107,18 +108,17 @@ These terms name separate stages of the playback system.
 | `internal/discord/voice/voicesink` | Joins a voice channel and forwards a track's Opus packets to it (no encode); holds frames the transport cannot protect |
 | `internal/discord/adapter` | Bridges melodix command types to the `keshon/command` registry/middleware framework |
 | `internal/discord/slashsync` | Per-guild slash-command diff sync (create/edit/delete) |
-| `internal/discord/audit` | The audit trail: who ran what, where, persisted — distinct from the diagnostic log |
 | `internal/discord/reply` | Embed/response helpers shared by handlers and the voice service |
 | `internal/discord/queue` | How commands get scheduled: one FIFO lane per guild, drained off the gateway read goroutine so a guild's commands stay ordered and never overlap, plus the global cap on how many run at once across every guild |
 | `internal/discord/watchdog` | Gateway-silence detection and WS/ready tracking |
 | `internal/discord/command` | The bot's commands, one package each (`music/play`, `core/help`, `settings`, …); `catalog` registers them all |
-| `internal/discord/middleware` | The chain every command and click runs through: guild-only, permissions, disabled groups, the command log |
+| `internal/discord/middleware` | The chain every command and click runs through: guild-only, permissions and disabled groups |
 | `internal/cli` | The terminal frontend: the REPL, `Command`/`Context`/`Registry`, and the player's status printer |
 | `internal/cli/command` | The CLI's commands, mirroring the bot's layout (`music/play`, `core/help`, …); `catalog` registers them all |
 | `internal/readme` | Renders both frontends' command lists into `README.md` for `cmd/readme` |
-| `internal/music` | The application layer the CLI and the bot share: one player per scope (guild or terminal) with its sink provider; `Add` (history ids, links, queries), `Search`, `History`; history recording; the optional playback layers (cache, anti-skip read-ahead). It never starts playback — each frontend does, so it can announce the start its own way |
+| `internal/music` | The application layer the CLI and the bot share: one player per scope (guild or terminal) with its sink provider; `Add` (links and queries), `Search`; the optional playback layers (cache, anti-skip read-ahead). It never starts playback — each frontend does, so it can announce the start its own way |
 | `internal/config` | Env-driven config (`caarlos0/env` + `.env`); all runtime knobs live here |
-| `internal/storage` | Persistence: schema (guild settings, command log, playback rows, cache index) and the collections/indexes declared on the embedded datastore |
+| `internal/storage` | Persistence: schema (guild settings and cache index) and the collections declared on the embedded datastore |
 
 External process dependencies: **ffmpeg** is optional, used only by the
 *transcode* parsers — SoundCloud AAC, radio, and the `kkdai-link`/`ytdlp-*`
@@ -310,7 +310,7 @@ sequenceDiagram
   H->>H: render "Now Playing" synchronously
   S->>RS: ReadPacket (first)
   RS->>P: OpenInfo — this parser is really producing audio
-  P->>P: write history row, correct "Now Playing" if the parser changed
+  P->>P: correct "Now Playing" if the parser changed
   loop every 20ms, driven by disgo's sender
     S->>S: DAVE has no live epoch? hold, read nothing
     S->>RS: ReadPacket (Opus)
@@ -493,19 +493,11 @@ embedded write-ahead-logged datastore (`keshon/datastore`) that owns the
 entire `STORAGE_PATH` directory (`LOCK`, `wal.log`, `snapshot-*.json`).
 Everything's held in memory, and every commit is appended and fsynced before
 it's acknowledged. The collections are `guild_settings` (disabled command
-groups), `command_log` (last 50 per guild), `playback` (last 750 per guild —
-`/play <id>` replays an entry without re-resolving it), and `cache_entries`
-(the global track-cache index). Per-guild collections are indexed by guild
-ID and keyed `"<guildID>:<zero-padded id>"`, so reading an index returns a
-guild's rows in chronological order; the IDs themselves come from the
-store's persisted `tx.NextID` counters.
+groups) and `cache_entries` (the global track-cache index).
 
 The storage directory is locked to a single process, so if the bot already
-holds the lock the CLI plays on without playback history and with an
-in-memory cache index, rather than refusing to start.
-
-Only tracks that actually start playing get recorded, through the
-`PlaybackRecorder` hook.
+holds the lock the CLI plays on with an in-memory cache index, rather than
+refusing to start.
 
 
 ## Adding a new source or parser
@@ -526,9 +518,8 @@ are described under [The three extension layers](#the-three-extension-layers).
 - **`/play`'s `source` and `parser` choice lists are maintained by hand**
   (`internal/discord/command/music/play/play.go`) and can drift from the
   resolver and `stream.registryEntries`. Nothing checks this.
-- **One process per storage directory.** The CLI runs without history and
-  with an in-memory cache index when the bot already holds the lock, rather
-  than refusing to start.
+- **One process per storage directory.** The CLI runs with an in-memory cache
+  index when the bot already holds the lock, rather than refusing to start.
 - **Convention checks reject violations across the source tree** — see
   [conventions.md](conventions.md#formatting--ci).
 

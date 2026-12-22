@@ -33,9 +33,27 @@ func TestMatch(t *testing.T) {
 	}
 }
 
-func TestResolveDirectURLCanonicalizesAndOrdersParsers(t *testing.T) {
+func testSource(t *testing.T) *Source {
+	t.Helper()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/x/frontend/finger/spi", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"code":0,"data":{"b_3":"guest-b3"}}`)
+	})
+	mux.HandleFunc("/x/web-interface/view", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"code":0,"data":{
+			"bvid":"BV1tk4y1m7oR","title":"Get <em>lucky</em>",
+			"pic":"http://i0.hdslb.com/bfs/archive/cover.jpg","duration":365
+		}}`)
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	api := &bilibiliapi.Client{HTTP: srv.Client(), APIBase: srv.URL}
+	return &Source{api: api, searcher: &Searcher{api: api}}
+}
+
+func TestResolveDirectURLCanonicalizesAndFetchesMetadata(t *testing.T) {
 	t.Parallel()
-	s := New()
+	s := testSource(t)
 	got, err := s.Resolve(
 		" https://www.bilibili.com/video/BV1tk4y1m7oR?p=2&spm_id_from=333 ",
 		sources.ParserBilibiliLink)
@@ -49,8 +67,11 @@ func TestResolveDirectURLCanonicalizesAndOrdersParsers(t *testing.T) {
 	if track.URL != "https://www.bilibili.com/video/BV1tk4y1m7oR?p=2" {
 		t.Fatalf("url = %q", track.URL)
 	}
-	if track.SourceName != Name || track.Title != "" {
+	if track.SourceName != Name || track.Title != "Get lucky" {
 		t.Fatalf("track = %+v", track)
+	}
+	if track.ThumbnailURL != "https://i0.hdslb.com/bfs/archive/cover.jpg" {
+		t.Fatalf("thumbnail = %q", track.ThumbnailURL)
 	}
 	want := []string{sources.ParserBilibiliLink, sources.ParserYtdlpPipe}
 	if !slices.Equal(track.AvailableParsers, want) {
@@ -58,9 +79,9 @@ func TestResolveDirectURLCanonicalizesAndOrdersParsers(t *testing.T) {
 	}
 }
 
-func TestResolveKeepsShortLinkForParser(t *testing.T) {
+func TestResolveKeepsShortLinkWhenLookupUnavailable(t *testing.T) {
 	t.Parallel()
-	s := New()
+	s := &Source{}
 	got, err := s.Resolve("https://b23.tv/abc123", "")
 	if err != nil {
 		t.Fatalf("Resolve: %v", err)
@@ -90,7 +111,7 @@ func TestResolveQueryUsesSearch(t *testing.T) {
 	t.Parallel()
 	s := &Source{searcher: testSearcher(t, func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"code":0,"data":{"result":[
-			{"bvid":"BV1tk4y1m7oR","title":"Get <em class=\"keyword\">lucky</em>","author":"Davis","duration":"6:5"}
+			{"bvid":"BV1tk4y1m7oR","title":"Get <em class=\"keyword\">lucky</em>","author":"Davis","duration":"6:5","pic":"//i0.hdslb.com/cover.jpg"}
 		]}}`)
 	})}
 
@@ -102,7 +123,8 @@ func TestResolveQueryUsesSearch(t *testing.T) {
 		t.Fatalf("tracks = %d, want 1", len(got))
 	}
 	if got[0].URL != "https://www.bilibili.com/video/BV1tk4y1m7oR" ||
-		got[0].Title != "Get lucky" || got[0].SourceName != Name {
+		got[0].Title != "Get lucky" || got[0].SourceName != Name ||
+		got[0].ThumbnailURL != "https://i0.hdslb.com/cover.jpg" {
 		t.Fatalf("track = %+v", got[0])
 	}
 }
@@ -153,6 +175,9 @@ func TestSearchParsesHits(t *testing.T) {
 	}
 	if got[0].Author != "A" || got[0].Duration != 3242*time.Second {
 		t.Fatalf("author/duration = %q/%v", got[0].Author, got[0].Duration)
+	}
+	if got[0].ThumbnailURL != "" {
+		t.Fatalf("thumbnail = %q, want empty when the hit has no pic", got[0].ThumbnailURL)
 	}
 	if got[1].Duration != 3602*time.Second {
 		t.Fatalf("hh:mm:ss duration = %v", got[1].Duration)

@@ -34,7 +34,7 @@ func newTestAPI(t *testing.T, view, playurl http.HandlerFunc) *bilibiliapi.Clien
 func sampleView(w http.ResponseWriter, r *http.Request) {
 	io.WriteString(w, `{"code":0,"data":{
 		"bvid":"BV1tk4y1m7oR","aid":754037068,"cid":111,
-		"title":"A Song","duration":220,
+		"title":"A Song","pic":"http://i0.hdslb.com/cover.jpg","duration":220,
 		"owner":{"name":"Uploader"},
 		"pages":[
 			{"cid":111,"page":1,"part":"one","duration":100},
@@ -92,6 +92,9 @@ func TestOpenUsesSelectedPageAndHeaders(t *testing.T) {
 	}
 	if opened.Duration != 120*time.Second {
 		t.Fatalf("duration = %v, want page 2 duration", opened.Duration)
+	}
+	if opened.ThumbnailURL != "https://i0.hdslb.com/cover.jpg" {
+		t.Fatalf("thumbnail = %q", opened.ThumbnailURL)
 	}
 	if opened.Reader == nil || opened.Cleanup == nil {
 		t.Fatal("Open must return a reader and cleanup")
