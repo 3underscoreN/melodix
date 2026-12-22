@@ -21,8 +21,21 @@ type joiningManager struct {
 	creates atomic.Int64
 	removes atomic.Int64
 
-	mu   sync.Mutex
-	conn voice.Conn
+	mu      sync.Mutex
+	conn    voice.Conn
+	last    *stubConn
+	openErr error
+}
+
+// failingOpenConn makes Conn.Open fail the way a voice gateway handshake
+// timeout does while Close still has to run and send the leave update.
+type failingOpenConn struct {
+	*stubConn
+	err error
+}
+
+func (c *failingOpenConn) Open(context.Context, snowflake.ID, bool, bool) error {
+	return c.err
 }
 
 func (m *joiningManager) CreateConn(snowflake.ID) voice.Conn {
@@ -30,8 +43,25 @@ func (m *joiningManager) CreateConn(snowflake.ID) voice.Conn {
 	c := newStubConn()
 	m.mu.Lock()
 	m.conn = c
+	m.last = c
+	openErr := m.openErr
 	m.mu.Unlock()
+	if openErr != nil {
+		return &failingOpenConn{stubConn: c, err: openErr}
+	}
 	return c
+}
+
+func (m *joiningManager) lastConn() *stubConn {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.last
+}
+
+func (m *joiningManager) setOpenErr(err error) {
+	m.mu.Lock()
+	m.openErr = err
+	m.mu.Unlock()
 }
 
 func (m *joiningManager) GetConn(snowflake.ID) voice.Conn {
@@ -232,5 +262,37 @@ func TestReleasingAConnTheLibraryAlreadyTookDoesNotCloseIt(t *testing.T) {
 	}
 	if got := live.manager.creates.Load(); got != 2 {
 		t.Fatalf("joins = %d, want a fresh one", got)
+	}
+}
+
+// A failed join still moved the bot into the channel on Discord's side. The
+// provider has to Close that connection so the leave update goes out and the
+// retry can get fresh voice state and voice server updates. Leaving the
+// connection registered made every retry time out with context deadline
+// exceeded.
+func TestFailedJoinClosesTheConnectionBeforeRetrying(t *testing.T) {
+	sessions := &swappable{}
+	live := newSession("live")
+	sessions.set(live)
+	live.manager.setOpenErr(errors.New("voice gateway: session is no longer valid"))
+
+	provider := newTestProviderFor(sessions)
+	if _, err := provider.Sink("42"); err == nil {
+		t.Fatal("a failed voice gateway handshake should fail Sink")
+	}
+	failed := live.manager.lastConn()
+	if failed == nil {
+		t.Fatal("no connection was created")
+	}
+	if !failed.closed.Load() {
+		t.Fatal("failed join left its connection open: the bot stays in the channel and retries cannot get fresh voice updates")
+	}
+
+	live.manager.setOpenErr(nil)
+	if _, err := provider.Sink("42"); err != nil {
+		t.Fatalf("retry after the failed join: %v", err)
+	}
+	if got := live.manager.creates.Load(); got != 2 {
+		t.Fatalf("joins = %d, want a fresh connection on retry", got)
 	}
 }

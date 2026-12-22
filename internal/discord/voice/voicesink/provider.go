@@ -116,6 +116,15 @@ func (p *Provider) Sink(target string) (sink.AudioSink, error) {
 	joinCtx, cancel := context.WithTimeout(context.Background(), voiceJoinTimeout)
 	defer cancel()
 	if err := conn.Open(joinCtx, channelID, false, true); err != nil {
+		// Discord keeps the bot in the channel once the voice state update
+		// lands, even when the voice gateway handshake fails (the 4006
+		// "Session is no longer valid" case). Removing the local conn without
+		// leaving leaves that state behind, so retries join the same channel
+		// and receive no fresh voice server update. Close it first: Close
+		// sends the leave update and tears down gateway, UDP and DAVE.
+		closeCtx, cancelClose := context.WithTimeout(context.Background(), voiceCloseTimeout)
+		conn.Close(closeCtx)
+		cancelClose()
 		p.removeConn(manager, dave)
 		return nil, fmt.Errorf("failed to join voice channel: %w", err)
 	}
