@@ -39,11 +39,10 @@ The build verifies local links, anchors and the published HTML allow-list.
 
 ## GitHub Pages
 
-The Website workflow checks pull requests and publishes `website/dist/` on
-`main`. It uses Node.js 24 and the npm lockfile. In Settings → Pages, use
-**GitHub Actions** as the source. The custom domain is `melodix.keshon.ru`;
-`public/CNAME` preserves it in the output. Keep the domain and HTTPS configured
-in the repository's Pages settings.
+No workflow publishes this directory. Build `website/dist/` locally with
+Node.js 24 and the npm lockfile if deploying manually. The custom domain is
+`melodix.keshon.ru`; `public/CNAME` preserves it in the output. Keep the domain
+and HTTPS configured in the repository's Pages settings.
 
 ## Documentation publication
 
@@ -61,4 +60,4 @@ source are excluded from the published output.
 Release documentation is assembled independently by
 [`scripts/archive-docs.mjs`](../scripts/archive-docs.mjs), using the same article
 manifest. It uses only built-in Node.js modules; no npm install or website build is needed. `build dist`
-and the release workflows use this offline documentation selection.
+uses this offline documentation selection.

@@ -1,12 +1,6 @@
 # Docker deployment
 
 The public Docker Hub overview is maintained in [DOCKERHUB.md](DOCKERHUB.md).
-The `Docker Hub overview` workflow syncs it on changes to that file or the
-workflow on `main`, using `DOCKERHUB_TOKEN`. It can also run manually from
-`main`. The short description is configured in that workflow. Description
-updates require a token with Read, Write & Delete repository permission;
-Docker Hub groups repository management under that permission. These syncs
-do not build images.
 
 Melodix supports two image sources: a published Docker Hub release and a local
 build of this checkout. Both use the same configuration, Compose project and
@@ -122,24 +116,20 @@ data backup when required.
 
 ## Image publishing and checks
 
-The `Container` workflow tests Go code and renders the Compose configurations,
-then builds native amd64 and arm64 images. Each image is checked offline for
-its packaged assets, root execution, persistent storage and media tools.
-CI publishes the public multi-platform tags after both architectures pass.
+The `gh-docker-image` workflow runs on `v*` tags. It tests Go code and renders
+the Compose configurations, then builds native amd64 and arm64 images. Each
+image is checked offline for its packaged assets, root execution, persistent
+storage and media tools. It publishes the multi-platform tags to GHCR under
+`ghcr.io/<owner>/<repo>` after both architectures pass.
 
-The Docker Hub account is `keshon`. Add a Docker Hub personal access token with
-Read, Write & Delete permission as the GitHub repository Actions secret
-`DOCKERHUB_TOKEN` to support both image publishing and overview sync. Image
-publishing alone needs only Read & Write. Do not put the token in
-`.env`, source files or workflow YAML. Fork pull requests build and check images
-without publishing or using that secret.
+The workflow uses the repository `GITHUB_TOKEN` with `packages: write`
+permission. Do not put registry credentials in `.env`, source files or workflow
+YAML.
 
-Pushes to `main` publish `edge`; `v*` tags publish the exact tag, and tags without
-a prerelease suffix also update `latest`. Every published build has a full
-`sha-<commit>` tag. Architecture-specific tags are used while assembling the
-manifest. Workflow dispatch builds and publishes the selected revision without
-changing `latest` unless it is a stable release tag. Rebuilds can update OS
-packages, so use a registry digest when an exact image must be retained.
+A tag publishes its exact name, a full `sha-<commit>` tag, and updates `latest`
+unless the tag contains a prerelease hyphen. Architecture-specific tags are used
+while assembling the manifest. Rebuilds can update OS packages, so use a
+registry digest when an exact image must be retained.
 
 Local verification from the repository root:
 
